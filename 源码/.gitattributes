@@ -7,3 +7,7 @@ src/wxdata.py text eol=crlf
 src/wximages.py text eol=crlf
 src/wxnav.py text eol=crlf
 src/components/WeChatReader.cs text eol=crlf
+src/increment.py text eol=crlf
+src/reading.html text eol=crlf
+src/study.css text eol=crlf
+src/study.js text eol=crlf
