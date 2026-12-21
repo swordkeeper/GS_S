@@ -12,7 +12,7 @@ git lfs pull
 if errorlevel 1 goto failed
 ".\打开阅读.exe" --status
 if errorlevel 1 goto failed
-echo 数据库已就绪。需要本机接管日程时，在 Codex 打开项目并说“接管本机日程”。
+echo 数据库已就绪。需要本机接管日程时，在 Codex 打开项目并说“请阅读这个项目”。
 pause
 exit /b 0
 :failed
