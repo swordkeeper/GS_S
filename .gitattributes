@@ -1,0 +1,2 @@
+GS_S.sqlite3 filter=lfs diff=lfs merge=lfs -text
+打开阅读.exe filter=lfs diff=lfs merge=lfs -text
