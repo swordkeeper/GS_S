@@ -1,15 +1,15 @@
 # GS_S 阅读器与增量更新器源码
 
-这是生成 **打开阅读.exe** 的应用代码。独立交接时复制整个 **源码** 文件夹即可。目录内没有正式数据库、历史文章、读者留言或图片包。接手者可以脱离正式 EXE 和数据库进行代码审查、离线测试和演示构建。需要查看项目需求和运维规则时，可另附项目的 **文档** 文件夹。
+这是生成 **展示/打开阅读.exe** 的应用代码。独立交接时复制整个 **源码** 文件夹即可。目录内没有正式数据库、历史文章、读者留言或图片包。接手者可以脱离正式 EXE 和数据库进行代码审查、离线测试和演示构建。需要查看项目需求和运维规则时，可另附项目的 **文档** 文件夹。
 
 ## 合并阅读版
 
 此次在原阅读器的日期、检索、收藏与讨论基础上加入并排研究。页面模板仍在 [reading.html](src/reading.html)，[study.js](src/study.js) 和 [study.css](src/study.css) 由本地服务合并到页面。研究内容通过同源接口 /api/study 加载，文章、原图与留言始终取自只读数据库。没有研究数据时仍可阅读原文。
 
-给 build.ps1 加上可选的 -StudyPage 参数即可打包已完成的研究。参数指向本人可信的 [逐篇研究.html](../GS_S研究2026/逐篇研究.html)。例如，在源码目录内按下方步骤准备好 Python 和开发目录后执行以下命令。
+给 build.ps1 加上可选的 -StudyPage 参数即可打包已完成的研究。参数指向本人可信的 [逐篇研究.html](../知识节点/01_理解/2026/逐篇研究.html)。例如，在源码目录内按下方步骤准备好 Python 和开发目录后执行以下命令。
 
 ```powershell
-$studyPage = (Resolve-Path '..\GS_S研究2026\逐篇研究.html').Path
+$studyPage = (Resolve-Path '..\知识节点/01_理解/2026\逐篇研究.html').Path
 .\build.ps1 -Python $pythonPath -OutputDirectory (Join-Path $Work 'integrated') -StudyPage $studyPage
 ```
 
@@ -85,7 +85,7 @@ $Output = Join-Path $Work 'release'
 
 ```powershell
 # 完整项目中，从「源码」目录比对正式程序
-& $pythonPath -B .\verify_source.py '..\打开阅读.exe'
+& $pythonPath -B .\verify_source.py '..\展示\打开阅读.exe'
 # 独立交接时可改为比对自己生成的程序
 & $pythonPath -B .\verify_source.py "$Output\candidate\打开阅读.exe"
 ```

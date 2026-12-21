@@ -9,7 +9,7 @@ D=Path(__file__).resolve().parent
 ROOT=D.parent
 sys.path.insert(0,str(ROOT/'源码'/'src'))
 from project_settings import local
-LOG=D/'记录'
+
 BASE=D/'初始规则.json'
 ORDERS=('初判','预测','核验','补证','修正')
 TZ=timezone(timedelta(hours=8))
@@ -75,7 +75,7 @@ def validate(x,s,stamp):
     require(filled(x),'有空白字段。不能确认的事实明确写未知。')
     if t=='起点':
         require(not s['events'] and d=='2026-12-21','起点只允许一次')
-        require(digest((ROOT/x['原件']).read_bytes())==x['原件摘要'],'封存 PDF 与原始摘要不符')
+        require(digest((local('pdf_dir')/Path(x['原件']).name).read_bytes())==x['原件摘要'],'封存 PDF 与原始摘要不符')
         return
     require(s['events'] and t in ORDERS,'非法记录类型')
     code=x.get('新版规则',{}).get('编号')
@@ -127,7 +127,9 @@ def apply(s,envelope):
         s['current']=s['reviews'][max(s['reviews'])]
 def load():
     s=new_state()
-    for i,p in enumerate(sorted(LOG.glob('*.json')),1):
+    files=[p for folder in {method.archive(t) for t in ORDERS} for p in folder.glob('*.json')]
+    for i,p in enumerate(sorted(files,key=lambda p:p.name),1):
+        require(p.parent==method.archive(read(p)['内容']['类型']),'记录分类错误：'+p.name)
         require(p.name.startswith(f'{i:05d}_'),'记录编号不连续')
         apply(s,read(p))
     require(s['events'],'缺少初始化记录')
@@ -151,7 +153,9 @@ def append(s,x):
     e['摘要']=digest(encode(e))
     apply(s,e)
     i=len(s['events'])
-    path=LOG/f'{i:05d}_{d}_{t}.json'
+    folder=method.archive(t)
+    folder.mkdir(parents=True,exist_ok=True)
+    path=folder/f'{i:05d}_{d}_{t}.json'
     with path.open('x',encoding='utf8',newline='\n') as f:f.write(dump(e))
     print('已追加',path.name)
 def stats(s):
@@ -191,7 +195,7 @@ def replace(path,buf):
 def render(s):
     esc=html.escape
     c=s['current']; ev=s['events'];rules=s['rules']
-    title='GS_S · 交易判断'
+    title='GS_S · 总大脑 · '+method.version(s)
     sub=f'GS_S　/　最近核验 {c["日期"]}　/　{len(rules)} 条判断　/　{len(ev)} 条记录'
     md=['# '+title,sub,'按最后披露保留仓位。先查补证，再做新推演。先读同目录 黑箱认识论.md 与 每日操作.md，旧版基础说明见 README.md。']
     page=['''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -205,7 +209,7 @@ nav{display:flex;gap:15px;flex-wrap:wrap;margin:16px 0}p{margin:8px 0;overflow-w
 input{padding:12px;width:100%;border:1px solid #82a79c;background:white;border-radius:8px;font:inherit}
 @media(max-width:600px){main{padding:12px}body{font-size:16px}header{padding:18px}summary small{display:block}}
 </style><main>''',f'<header><small>{sub}</small><h1>{title}</h1>先还原他当时看得见什么，再看他做了什么。每次修改都留下反例。</header>',
-    '<nav><a href="黑箱认识论.html">黑箱认识论 · 图解与练习</a><a href="每日档案.html">每日两版与核验</a><a href="#latest">最后披露</a><a href="#score">预测记录</a><a href="#rules">判断与反例</a><a href="#history">逐日档案</a><a href="../GS_S研究2026/逐句研究/1221/开盘复盘.html">12/21 图文复盘</a><a href="../output/pdf/GS_S_20261221.pdf">原预测</a><a href="../GS_S研究2026/逐篇研究.html">全年原文</a></nav>']
+    '<nav><a href="黑箱认识论.html">黑箱认识论 · 图解与练习</a><a href="每日档案.html">每日两版与核验</a><a href="#latest">最后披露</a><a href="#score">预测记录</a><a href="#rules">判断与反例</a><a href="#history">逐日档案</a><a href="01_理解/2026/逐句研究/1221/开盘复盘.html">12/21 图文复盘</a><a href="02_预测/GS_S_20261221.pdf">原预测</a><a href="01_理解/2026/逐篇研究.html">全年原文</a></nav>']
     def section(key,name):
         md.append('## '+name);page.append(f'<h2 id="{key}">{name}</h2>')
     def block(kv):
@@ -213,6 +217,18 @@ input{padding:12px;width:100%;border:1px solid #82a79c;background:white;border-r
             txt=show(v)
             md.append(f'**{k}**　{txt}')
             page.append(f'<p><b>{esc(k)}</b>{esc(txt)}</p>')
+    section('core','先判断他会怎么做')
+    page.append('<article>')
+    block({'目标':'在他披露之前，给出最可能的买卖、持有或不出手，以及改变选择的条件。先看动作和标的，再看时段与理由。股价后来涨跌另算。',
+           '判断顺序':'先看市场是否还在惩罚昨天追涨的人，再找出哪个方向带动其他股票。先逐只判断手里的仓位，再看新买候选、买不到时的替代和放弃条件。',
+           '证据顺序':'本人原话、配图和当时行情优先。研究者解读用于找盲点，用户观察择要参考。意见相同不增加样本，只有核验后提交的修正才改变规则。'})
+    md.append('[研究者解读](05_辅助知识/研究者解读.md) · [用户观察](05_辅助知识/用户观察.md) · [逐日核验](每日档案.html)')
+    page.append('<nav><a href="05_辅助知识/研究者解读.md">研究者解读</a><a href="05_辅助知识/用户观察.md">用户观察</a></nav>')
+    change=next((x for x in reversed(ev) if x['类型']=='修正'),None)
+    if change:
+        rule=change['新版规则']
+        block({'最近修正':change['日期']+' · '+rule['编号']+' '+rule['标题'],'下一次验证':rule['验证'],'改善证据':change.get('实证进度','待验证')})
+    page.append('</article>')
     section('latest','最后一次披露与待查事项')
     page.append('<article>')
     block({k:c[k] for k in ('信息截止','仓位快照','操作','偏差','待查')})
@@ -242,13 +258,13 @@ input{padding:12px;width:100%;border:1px solid #82a79c;background:white;border-r
         label=f'{i:05d} · {x["日期"]} · {x["类型"]}'
         md.append('### '+label)
         page.append('<details'+(' open' if len(ev)==1 else '')+'><summary>'+label+'</summary>')
-        block({k:v for k,v in x.items() if k not in ('日期','类型','原件摘要')})
+        block({k:v for k,v in x.items() if k not in ('日期','类型','原件摘要','原件')})
         page.append('</details>')
         if i>=len(ev)-2:saved=md.copy()
-    page.append('''<p>完整证据见同目录记录与项目数据库。这里只研究公开行为，不提供跟单建议。</p></main>
+    page.append('''<p>完整证据见预测、核验和进化目录与项目数据库。这里只研究公开行为，不提供跟单建议。</p></main>
 <script>document.querySelector('#q').oninput=function(){const t=this.value.trim().toLowerCase();document.querySelectorAll('#cards details').forEach(d=>{d.hidden=!d.textContent.toLowerCase().includes(t);d.open=!!t&&!d.hidden})}</script></html>''')
     method.reports(D,s,replace,show)
-    replace(D/'当前理解.md','\n\n'.join(saved)+'\n')
+    replace(D/'总大脑.md','\n\n'.join(saved)+'\n')
     replace(D/'打开知识节点.html','\n'.join(page))
 def main(args):
     cmd=args[0] if args else '状态'

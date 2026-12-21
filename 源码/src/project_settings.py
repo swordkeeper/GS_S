@@ -9,7 +9,7 @@ import sys
 def load_base():
     start=Path(sys.executable if getattr(sys,'frozen',False) else __file__).resolve().parent
     for folder in (start,*start.parents):
-        if (folder/'config.json').is_file() and (folder==start or not getattr(sys,'frozen',False) and (folder/'源码'/'src').resolve()==start):
+        if (folder/'config.json').is_file() and (folder==start or (start==folder/"展示" and getattr(sys,"frozen",False)) or not getattr(sys,'frozen',False) and (folder/'源码'/'src').resolve()==start):
             return folder
     return start
 

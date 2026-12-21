@@ -4,6 +4,11 @@ from pathlib import Path
 from datetime import datetime
 from collections import defaultdict
 
+def archive(t):
+    from project_settings import local
+    group='pdf_dir' if t in ('初判','预测') else 'revisions' if t=='修正' else 'reviews'
+    return local(group)
+
 keys=('初判买入核验','买入核验','初判动作核验','新仓核验','卖出核验','看法核验','理由核验')
 def version(s):
     data=json.dumps(s['rules'],sort_keys=True,ensure_ascii=False).encode()
@@ -149,9 +154,8 @@ def reading(D,write):
 
 def reports(D,s,write,show):
     reading(D,write)
-    from project_settings import local
-    directory=local('reports') if D.resolve()==local('knowledge').resolve() else D/'日报'
-    directory.mkdir(exist_ok=True,parents=True)
+    for directory in {archive(x['类型']) for x in s['events']}:
+        directory.mkdir(exist_ok=True,parents=True)
     esc=html.escape
     index=[markup('GS_S · 每日档案'),'<header><small>GS_S　 /　 检验记录</small><h1>我们学到了什么？</h1>先看哪些能判断，再看猜对几次。历史复盘与提前封存的结果分开。</header><nav><a href="打开知识节点.html">知识节点</a><a href="黑箱认识论.html">第五章与操作方法</a></nav>']
     index+=['<article>']+['<p>'+esc(line)+'</p>' for line in summary(s)]+['</article>']
@@ -162,7 +166,7 @@ def reports(D,s,write,show):
     for d,items in sorted(days.items(),reverse=True):
         links=[]
         for i,x in items:
-            t=x['类型']; tag=labels.get(t,t)
+            t=x['类型']; directory=archive(t); tag=labels.get(t,t)
             f=f'{d}_{i:05d}_{t}.html'
             when,v=s['meta'][i-1]
             links.append(f'<a href="{directory.name}/{f}">{tag} · {i:05d}</a>')
@@ -174,10 +178,10 @@ def reports(D,s,write,show):
                 for stage,group,k in [('收盘',s['firsts'],'初判买入核验'),('盘前',s['plans'],'买入核验')]:
                     if d in group:
                         body.append(f'<aside>{stage}买入单选　{esc(group[d]["买入单选"])} → {esc(x[k])}</aside>')
-            if t=='起点':body.append('<nav><a href="../../output/pdf/GS_S_20261221.pdf">原预测</a><a href="../../GS_S研究2026/逐句研究/1221/开盘复盘.html">截图与分钟证据</a></nav>')
+            if t=='起点':body.append('<nav><a href="../02_预测/GS_S_20261221.pdf">原预测</a><a href="../01_理解/2026/逐句研究/1221/开盘复盘.html">截图与分钟证据</a></nav>')
             body.append('<article>')
             for key,value in x.items():
-                if key in ('日期','类型','原件摘要'):continue
+                if key in ('日期','类型','原件摘要','原件'):continue
                 if key=='条件预案':
                     body.append('<h2>什么情况下会改变计划？</h2>')
                     for j,row in enumerate(value,1):

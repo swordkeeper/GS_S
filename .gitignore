@@ -13,5 +13,5 @@ __pycache__/
 # 本机留存的书籍扫描件
 /知识节点/依据/*.pdf
 
-!/GS_S.sqlite3
-!/打开阅读.exe
+!/数据库/GS_S.sqlite3
+!/展示/打开阅读.exe

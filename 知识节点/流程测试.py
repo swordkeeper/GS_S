@@ -20,12 +20,13 @@ def run(root):
     (dst/'草稿').mkdir()
     for name in ('节点.py','初始规则.json','黑箱.py','黑箱认识论.md'):
         shutil.copyfile(src/name,dst/name)
-    (dst/'记录').mkdir()
-    for f in (src/'记录').glob('00001_*.json'):shutil.copyfile(f,dst/'记录'/f.name)
-    pdf=Path('output/pdf/GS_S_20261221.pdf')
+    (dst/'03_核验').mkdir()
+    for f in (src/'03_核验').glob('00001_*.json'):shutil.copyfile(f,dst/'03_核验'/f.name)
+    pdf=Path('知识节点/02_预测/GS_S_20261221.pdf')
     (root/pdf).parent.mkdir(parents=True)
     shutil.copyfile(src.parent/pdf,root/pdf)
-    with closing(sqlite3.connect(root/'GS_S.sqlite3')) as c, c:
+    (root/'数据库').mkdir()
+    with closing(sqlite3.connect(root/'数据库/GS_S.sqlite3')) as c, c:
         c.executescript("""create table posts(id,day,clock,title,body,url,captured,state,comment_count,image_count);
         create table comments(post_id,seq,parent_seq,author,shown,text,images);""")
     spec=importlib.util.spec_from_file_location('demo',dst/'节点.py')
@@ -65,16 +66,20 @@ def run(root):
     a=m.stats(m.load())
     z=' '.join(a)
     assert all(m in z for m in ['1/2','时段 1/1','手法 0/1','新判断抓到 1、误报 1','平均平方误差 0.340','盘前改对 1 天','收盘初判 2 份'])
-    assert len(list((dst/'日报').glob('*.html')))==10
+    assert len(list(dst.glob('0[234]_*/*.html')))==10
+    assert len(list((dst/'02_预测').glob('*.json')))==4
+    assert len(list((dst/'03_核验').glob('*.json')))==5
+    assert len(list((dst/'04_进化').glob('*.json')))==1
+    assert m.method.version(m.load()) in (dst/'总大脑.md').read_text('utf8')
     assert '模拟数据' in (dst/'每日档案.html').read_text('utf8')
     assert '开盘附近' in (dst/'黑箱认识论.html').read_text('utf8')
     h=dst/'打开知识节点.html'
     first=h.read_bytes();m.main(['重建']);assert first==h.read_bytes()
     HTMLParser().feed(h.read_text(encoding='utf8'))
-    with closing(sqlite3.connect(root/'GS_S.sqlite3')) as c, c:
+    with closing(sqlite3.connect(root/'数据库/GS_S.sqlite3')) as c, c:
         c.execute("insert into posts(day) values (?)",(d,))
     assert d in m.changes(m.load())
-    last=sorted((dst/'记录').glob('*.json'))[-1]
+    last=sorted((dst/'04_进化').glob('*.json'))[-1]
     last.write_text(last.read_text(encoding='utf8').replace('降权','停用'),encoding='utf8')
     rejects(m.load)
 
