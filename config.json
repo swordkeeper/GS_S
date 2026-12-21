@@ -1,0 +1,12 @@
+{
+  "database": "GS_S.sqlite3",
+  "research": "GS_S研究2026",
+  "knowledge": "知识节点",
+  "pdf_dir": "output/pdf",
+  "reports": "知识节点/日报",
+  "study": "GS_S研究2026/逐篇研究.html",
+  "reader_port": 18763,
+  "browser": "",
+  "font": "",
+  "profile": "private/target.json"
+}

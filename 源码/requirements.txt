@@ -1,0 +1,4 @@
+# CPython 3.12 x64, Windows
+PyInstaller==6.22.3
+Pillow==13.0.0
+lxml==6.1.1

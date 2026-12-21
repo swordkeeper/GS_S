@@ -1,0 +1,84 @@
+"""只在临时目录模拟换机和两日更新，不写正式档案。"""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from datetime import datetime
+from contextlib import redirect_stdout,closing
+import io,shutil,importlib.util,sqlite3
+from html.parser import HTMLParser
+
+def rejects(fn):
+    try:fn()
+    except ValueError:return
+    raise AssertionError("意外接受无效输入")
+
+def run(root):
+    src=Path(__file__).resolve().parent
+    dst=root/'知识节点'
+    dst.mkdir()
+    (root/'源码/src').mkdir(parents=True)
+    for f in ['config.json','源码/src/project_settings.py']:shutil.copyfile(src.parent/f,root/f)
+    (dst/'草稿').mkdir()
+    for name in ('节点.py','初始规则.json','黑箱.py','黑箱认识论.md'):
+        shutil.copyfile(src/name,dst/name)
+    (dst/'记录').mkdir()
+    for f in (src/'记录').glob('00001_*.json'):shutil.copyfile(f,dst/'记录'/f.name)
+    pdf=Path('output/pdf/GS_S_20261221.pdf')
+    (root/pdf).parent.mkdir(parents=True)
+    shutil.copyfile(src.parent/pdf,root/pdf)
+    with closing(sqlite3.connect(root/'GS_S.sqlite3')) as c, c:
+        c.executescript("""create table posts(id,day,clock,title,body,url,captured,state,comment_count,image_count);
+        create table comments(post_id,seq,parent_seq,author,shown,text,images);""")
+    spec=importlib.util.spec_from_file_location('demo',dst/'节点.py')
+    m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+    def clock(d,h):m.now=lambda:datetime.fromisoformat(d+'T'+h+':00+08:00')
+    def commit(x):
+        path=dst/'草稿'/'test.json'
+        path.write_text(m.dump(x),encoding='utf8')
+        m.main(['提交',str(path)])
+    def fill(x):
+        if isinstance(x,dict):return {k:fill(v) for k,v in x.items()}
+        if isinstance(x,list):return [fill(v) for v in x]
+        return x or '模拟数据'
+    for i,d in enumerate(('2026-12-22','2026-12-23')):
+        prev='2026-12-21' if i==0 else '2026-12-22'
+        clock(prev,'15:35')
+        first=fill(m.template('初判',d,m.load()))
+        first.update(资料截止=prev+' 15:20',首选动作='持有不动',买入单选='模拟数据' if i else '对照股',买入把握百分数='60')
+        commit(first);rejects(lambda:commit(first))
+        m.main(['草稿','预测',d])
+        x=fill(m.read(dst/'草稿'/f'{d}_预测.json'))
+        x.update(资料截止=d+' 08:00',首选动作='加仓',买入把握百分数='80',旧仓对照=[dict(标的='模拟股',旧判断='不加',新判断='加',依据='模拟')])
+        clock(d,'09:15');rejects(lambda:commit(x))
+        clock(d,'08:50');commit(x);rejects(lambda:commit(x))
+        clock(d,'11:00')
+        r=fill(m.template('核验',d,m.load()))
+        commit(r)
+        assert '暂无可判定样本' in next(v for v in m.stats(m.load()) if v.startswith('首选动作')) if not i else '1/1' in next(v for v in m.stats(m.load()) if v.startswith('首选动作'))
+        r.update(类型='补证',初判买入核验='落空',买入核验='落空' if i else '命中',变更理由='模拟后帖',首选核验='落空' if i else '命中',加仓核验='否' if i else '是',时段核验='未知' if i else '命中',手法核验='未知' if i else '落空')
+        if i:
+            rejects(lambda:commit(dict(r,初判买入核验='命中')))
+        commit(r)
+    fix=fill(m.template('修正',d,m.load(),'R10'))
+    rejects(lambda:commit(fix))
+    fix['新版规则']['状态']='降权';commit(fix)
+    assert m.load()['rules']['R10']['状态']=='降权'
+    a=m.stats(m.load())
+    z=' '.join(a)
+    assert all(m in z for m in ['1/2','时段 1/1','手法 0/1','新判断抓到 1、误报 1','平均平方误差 0.340','盘前改对 1 天','收盘初判 2 份'])
+    assert len(list((dst/'日报').glob('*.html')))==10
+    assert '模拟数据' in (dst/'每日档案.html').read_text('utf8')
+    assert '开盘附近' in (dst/'黑箱认识论.html').read_text('utf8')
+    h=dst/'打开知识节点.html'
+    first=h.read_bytes();m.main(['重建']);assert first==h.read_bytes()
+    HTMLParser().feed(h.read_text(encoding='utf8'))
+    with closing(sqlite3.connect(root/'GS_S.sqlite3')) as c, c:
+        c.execute("insert into posts(day) values (?)",(d,))
+    assert d in m.changes(m.load())
+    last=sorted((dst/'记录').glob('*.json'))[-1]
+    last.write_text(last.read_text(encoding='utf8').replace('降权','停用'),encoding='utf8')
+    rejects(m.load)
+
+if __name__=='__main__':
+    with TemporaryDirectory() as tmp,redirect_stdout(io.StringIO()):
+        run(Path(tmp))
+    print('通过：两版封存、同一事件一致性、概率误差、隔夜改判、异地恢复、截止时间、重复提交、未知与补证、分项计分、新旧对照、规则变更、重建、源库变动、历史改写检测。')

@@ -1,0 +1,9 @@
+# Keep the released sources byte-identical across checkout on Windows and Unix.
+* text=auto eol=lf
+*.cmd.in text eol=crlf
+src/assets.py text eol=crlf
+src/reader.py text eol=crlf
+src/wxdata.py text eol=crlf
+src/wximages.py text eol=crlf
+src/wxnav.py text eol=crlf
+src/components/WeChatReader.cs text eol=crlf

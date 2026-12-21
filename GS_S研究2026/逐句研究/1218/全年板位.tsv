@@ -1,0 +1,167 @@
+﻿文章日期	标的	当日触板	前连续收板	当日尝试第几板	收板	可比历史天数(最多10)	过去十日收板距今交易日	窗口内有过连续封板	日线
+2026-01-05	南兴股份	1	2	3	1	10	1 2	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002757,day,2025-12-15,2026-12-18,320,
+2026-01-05	烽火通信	1	1	2	1	10	1	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600498,day,2025-12-15,2026-12-18,320,
+2026-01-08	彤程新材	1	1	2	1	10	1	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh603650,day,2025-12-15,2026-12-18,320,
+2026-01-09	利欧股份	1	0	1	1	10	4 5	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002131,day,2025-12-15,2026-12-18,320,
+2026-01-09	银河电子	1	4	5	1	10	1 2 3 4	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002519,day,2025-12-15,2026-12-18,320,
+2026-01-09	创新医疗	1	4	5	1	10	1 2 3 4	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002173,day,2025-12-15,2026-12-18,320,
+2026-01-12	中国卫星	1	0	1	1	10	6 8 9 10	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600118,day,2025-12-15,2026-12-18,320,
+2026-01-12	岩山科技	1	0	1	1	10	2 3 4 5	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002195,day,2025-12-15,2026-12-18,320,
+2026-01-12	迪安诊断	1	1	2	1	10	1	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300244,day,2025-12-15,2026-12-18,320,
+2026-01-13	东方通信	1	2	3	1	10	1 2 6 8	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600776,day,2025-12-15,2026-12-18,320,
+2026-01-13	新赣江	1	0	1	1	10		0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_bj920367=/CN_MarketDataService.getKLineData?symbol=bj920367&scale=240&ma=no&datalen=300
+2026-01-14	美年健康	1	3	4	1	10	1 2 3	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002044,day,2025-12-15,2026-12-18,320,
+2026-01-15	人民网	1	3	4	1	10	1 2 3	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh603000,day,2025-12-15,2026-12-18,320,
+2026-01-16	保变电气	1	1	2	0	10	1	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600550,day,2025-12-15,2026-12-18,320,
+2026-01-19	中国西电	1	0	1	1	10	8	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601179,day,2025-12-15,2026-12-18,320,
+2026-01-21	红宝丽	1	1	2	1	10	1	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002165,day,2025-12-15,2026-12-18,320,
+2026-01-23	拉普拉斯	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh688726,day,2025-12-15,2026-12-18,320,
+2026-01-26	浙文互联	1	1	2	1	10	1 4 8 10	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600986,day,2025-12-15,2026-12-18,320,
+2026-01-29	因赛集团	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300781,day,2025-12-15,2026-12-18,320,
+2026-01-30	太极实业	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600667,day,2025-12-15,2026-12-18,320,
+2026-02-02	通鼎互联	1	1	2	1	10	1	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002491,day,2025-12-15,2026-12-18,320,
+2026-02-06	杭州解百	1	2	3	1	10	1 2	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600814,day,2025-12-15,2026-12-18,320,
+2026-02-10	捷成股份	1	1	2	1	10	1	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300182,day,2025-12-15,2026-12-18,320,
+2026-02-11	博纳影业	1	2	3	0	10	1 2	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz001330,day,2025-12-15,2026-12-18,320,
+2026-02-12	优刻得	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh688158,day,2025-12-15,2026-12-18,320,
+2026-02-25	金正大	1	1	2	1	10	1 4	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002470,day,2025-12-15,2026-12-18,320,
+2026-03-03	亚盛集团	1	2	3	1	10	1 2	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600108,day,2025-12-15,2026-12-18,320,
+2026-03-05	华灿光电	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300323,day,2025-12-15,2026-12-18,320,
+2026-03-05	纬达光电	1	0	1	1	10		0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_bj920001=/CN_MarketDataService.getKLineData?symbol=bj920001&scale=240&ma=no&datalen=300
+2026-03-10	航天电器	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002025,day,2025-12-15,2026-12-18,320,
+2026-03-11	宁波建工	1	3	4	1	10	1 2 3	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601789,day,2025-12-15,2026-12-18,320,
+2026-03-13	金牛化工	1	2	3	1	10	1 2 5 8 9	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600722,day,2025-12-15,2026-12-18,320,
+2026-03-17	山子高科	1	0	1	0	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000981,day,2025-12-15,2026-12-18,320,
+2026-03-18	顺灏股份	1	1	2	1	10	1	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002565,day,2025-12-15,2026-12-18,320,
+2026-03-19	美利云	1	1	2	1	10	1 8 9 10	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000815,day,2025-12-15,2026-12-18,320,
+2026-03-20	中润光学	1	0	1	0	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh688307,day,2025-12-15,2026-12-18,320,
+2026-03-24	富祥药业	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300497,day,2025-12-15,2026-12-18,320,
+2026-03-27	新能泰山	1	3	4	1	10	1 2 3	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000720,day,2025-12-15,2026-12-18,320,
+2026-03-31	神州高铁	1	1	2	1	10	1	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000008,day,2025-12-15,2026-12-18,320,
+2026-04-02	中利集团	1	0	1	1	10	3 6 7 8 9	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002309,day,2025-12-15,2026-12-18,320,
+2026-04-03	中油资本	1	0	1	0	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000617,day,2025-12-15,2026-12-18,320,
+2026-04-07	新天药业	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002873,day,2025-12-15,2026-12-18,320,
+2026-04-09	东山精密	1	1	2	1	10	1	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002384,day,2025-12-15,2026-12-18,320,
+2026-04-10	彩虹股份	1	1	2	1	10	1	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600707,day,2025-12-15,2026-12-18,320,
+2026-04-14	协创数据	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300857,day,2025-12-15,2026-12-18,320,
+2026-04-14	沪电股份	1	0	1	1	10	4	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002463,day,2025-12-15,2026-12-18,320,
+2026-04-15	天邦食品	1	2	3	1	10	1 2	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002124,day,2025-12-15,2026-12-18,320,
+2026-04-17	云南锗业	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002428,day,2025-12-15,2026-12-18,320,
+2026-04-20	有研复材	1	0	1	1	5		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh688811,day,2025-12-15,2026-12-18,320,
+2026-04-21	益佰制药	1	0	1	0	10	4 8	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600594,day,2025-12-15,2026-12-18,320,
+2026-04-24	融捷股份	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002192,day,2025-12-15,2026-12-18,320,
+2026-04-27	西藏珠峰	1	1	2	1	10	1	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600338,day,2025-12-15,2026-12-18,320,
+2026-04-28	药明康德	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh603259,day,2025-12-15,2026-12-18,320,
+2026-04-29	北方稀土	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600111,day,2025-12-15,2026-12-18,320,
+2026-04-30	华宏科技	1	1	2	1	10	1	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002645,day,2025-12-15,2026-12-18,320,
+2026-04-30	芯原股份	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh688521,day,2025-12-15,2026-12-18,320,
+2026-05-06	江波龙	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz301308,day,2025-12-15,2026-12-18,320,
+2026-05-06	东方国信	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300166,day,2025-12-15,2026-12-18,320,
+2026-05-07	炬光科技	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh688167,day,2025-12-15,2026-12-18,320,
+2026-05-08	泰晶科技	1	1	2	1	10	1 4 10	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh603738,day,2025-12-15,2026-12-18,320,
+2026-05-11	兴福电子	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh688545,day,2025-12-15,2026-12-18,320,
+2026-05-12	中国长城	1	0	1	0	10	3 4 5	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000066,day,2025-12-15,2026-12-18,320,
+2026-05-13	黄河旋风	1	2	3	1	10	1 2	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600172,day,2025-12-15,2026-12-18,320,
+2026-05-14	昂利康	1	1	2	1	10	1	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002940,day,2025-12-15,2026-12-18,320,
+2026-05-15	北方华创	1	0	1	0	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002371,day,2025-12-15,2026-12-18,320,
+2026-05-18	兆易创新	1	0	1	0	10	8	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh603986,day,2025-12-15,2026-12-18,320,
+2026-05-20	上海合晶	1	0	1	1	10	10	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh688584,day,2025-12-15,2026-12-18,320,
+2026-05-21	纬达光电	1	0	1	1	10		0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_bj920001=/CN_MarketDataService.getKLineData?symbol=bj920001&scale=240&ma=no&datalen=300
+2026-05-25	中芯国际	1	0	1	0	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh688981,day,2025-12-15,2026-12-18,320,
+2026-05-26	首开股份	1	1	2	0	10	1	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600376,day,2025-12-15,2026-12-18,320,
+2026-05-28	德新科技	1	1	2	1	10	1	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh603032,day,2025-12-15,2026-12-18,320,
+2026-06-02	中央商场	1	2	3	1	10	1 2	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600280,day,2025-12-15,2026-12-18,320,
+2026-06-04	豫能控股	1	1	2	1	10	1 10	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz001896,day,2025-12-15,2026-12-18,320,
+2026-06-05	特发信息	1	0	1	0	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000070,day,2025-12-15,2026-12-18,320,
+2026-06-05	上海石化	1	2	3	0	10	1 2	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600688,day,2025-12-15,2026-12-18,320,
+2026-06-09	圣泉集团	1	0	1	1	10	5	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh605589,day,2025-12-15,2026-12-18,320,
+2026-06-09	雅葆轩	1	0	1	1	10		0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_bj920357=/CN_MarketDataService.getKLineData?symbol=bj920357&scale=240&ma=no&datalen=300
+2026-06-11	翔鹭钨业	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002842,day,2025-12-15,2026-12-18,320,
+2026-06-15	圣泉集团	1	0	1	1	10	3 4 9	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh605589,day,2025-12-15,2026-12-18,320,
+2026-06-16	亿纬锂能	0	0	0	0	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300014,day,2025-12-15,2026-12-18,320,
+2026-06-17	旗滨集团	1	2	3	1	10	1 2	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601636,day,2025-12-15,2026-12-18,320,
+2026-06-17	美迪凯	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh688079,day,2025-12-15,2026-12-18,320,
+2026-06-18	中稀有色	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600259,day,2025-12-15,2026-12-18,320,
+2026-06-22	亿纬锂能	0	0	0	0	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300014,day,2025-12-15,2026-12-18,320,
+2026-06-23	英维克	1	0	1	0	10	9	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002837,day,2025-12-15,2026-12-18,320,
+2026-06-25	黑猫股份	1	0	1	1	10	2 3 4	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002068,day,2025-12-15,2026-12-18,320,
+2026-06-25	翔鹭钨业	1	0	1	1	10	3 4 9	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002842,day,2025-12-15,2026-12-18,320,
+2026-06-30	盛达资源	1	0	1	1	10		0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000603,day,2025-12-15,2026-12-18,320,
+2026-06-30	多氟多	1	1	2	1	10	1 6	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002407,day,2025-12-15,2026-12-18,320,
+2026-07-01	金宏气体	1	0	1	1	10		0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh688106=/CN_MarketDataService.getKLineData?symbol=sh688106&scale=240&ma=no&datalen=300
+2026-07-02	福石控股	1	0	1	1	10		0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz300071=/CN_MarketDataService.getKLineData?symbol=sz300071&scale=240&ma=no&datalen=300
+2026-07-03	锐捷网络	1	0	1	0	10	3	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz301165=/CN_MarketDataService.getKLineData?symbol=sz301165&scale=240&ma=no&datalen=300
+2026-07-08	大恒科技	1	2	3	1	10	1 2	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh600288=/CN_MarketDataService.getKLineData?symbol=sh600288&scale=240&ma=no&datalen=300
+2026-07-10	美诺华	1	0	1	1	10	6 7	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh603538=/CN_MarketDataService.getKLineData?symbol=sh603538&scale=240&ma=no&datalen=300
+2026-07-10	海兰信	1	0	1	1	10		0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz300065=/CN_MarketDataService.getKLineData?symbol=sz300065&scale=240&ma=no&datalen=300
+2026-07-10	昭衍新药	1	0	1	1	10		0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh603127=/CN_MarketDataService.getKLineData?symbol=sh603127&scale=240&ma=no&datalen=300
+2026-07-13	立方制药	1	2	3	1	10	1 2	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz003020=/CN_MarketDataService.getKLineData?symbol=sz003020&scale=240&ma=no&datalen=300
+2026-07-14	中百集团	1	0	1	1	10	4	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz000759=/CN_MarketDataService.getKLineData?symbol=sz000759&scale=240&ma=no&datalen=300
+2026-07-15	昭衍新药	1	0	1	1	10	3	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh603127=/CN_MarketDataService.getKLineData?symbol=sh603127&scale=240&ma=no&datalen=300
+2026-07-22	立新能源	1	4	5	1	10	1 2 3 4	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz001258=/CN_MarketDataService.getKLineData?symbol=sz001258&scale=240&ma=no&datalen=300
+2026-07-22	新能股份	1	0	1	1	10		0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz000595=/CN_MarketDataService.getKLineData?symbol=sz000595&scale=240&ma=no&datalen=300
+2026-07-24	汉森制药	1	2	3	0	10	1 2	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002412=/CN_MarketDataService.getKLineData?symbol=sz002412&scale=240&ma=no&datalen=300
+2026-07-24	长城军工	1	1	2	1	10	1	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh601606=/CN_MarketDataService.getKLineData?symbol=sh601606&scale=240&ma=no&datalen=300
+2026-07-27	立新能源	1	0	1	1	10	2 3 4 5 6 7	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz001258=/CN_MarketDataService.getKLineData?symbol=sz001258&scale=240&ma=no&datalen=300
+2026-07-27	东方新能	1	0	1	1	10	8	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002310=/CN_MarketDataService.getKLineData?symbol=sz002310&scale=240&ma=no&datalen=300
+2026-07-28	创新医疗	1	1	2	1	10	1 3 8	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002173,day,2025-12-15,2026-12-18,320,
+2026-07-29	风华高科	1	0	1	1	10	2	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz000636=/CN_MarketDataService.getKLineData?symbol=sz000636&scale=240&ma=no&datalen=300
+2026-08-06	百花医药	1	2	3	1	10	1 2	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh600721=/CN_MarketDataService.getKLineData?symbol=sh600721&scale=240&ma=no&datalen=300
+2026-08-07	立新能源	0	0	0	0	10	9	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz001258=/CN_MarketDataService.getKLineData?symbol=sz001258&scale=240&ma=no&datalen=300
+2026-08-10	中能电气	0	0	0	0	10		0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz300062=/CN_MarketDataService.getKLineData?symbol=sz300062&scale=240&ma=no&datalen=300
+2026-08-13	惠天热电	1	1	2	1	10	1 5	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz000692=/CN_MarketDataService.getKLineData?symbol=sz000692&scale=240&ma=no&datalen=300
+2026-08-19	哈三联	1	0	1	1	10	7 8	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002900=/CN_MarketDataService.getKLineData?symbol=sz002900&scale=240&ma=no&datalen=300
+2026-08-20	森萱医药	1	0	1	0	10		0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_bj920946=/CN_MarketDataService.getKLineData?symbol=bj920946&scale=240&ma=no&datalen=300
+2026-08-20	三元基因	1	0	1	1	10		0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_bj920344=/CN_MarketDataService.getKLineData?symbol=bj920344&scale=240&ma=no&datalen=300
+2026-08-24	东信和平	1	1	2	1	10	1	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002017=/CN_MarketDataService.getKLineData?symbol=sz002017&scale=240&ma=no&datalen=300
+2026-08-25	冀衡医药	1	0	1	1	10	6	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002742=/CN_MarketDataService.getKLineData?symbol=sz002742&scale=240&ma=no&datalen=300
+2026-08-25	金健米业	1	0	1	1	10	3 4 5 6	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh600127=/CN_MarketDataService.getKLineData?symbol=sh600127&scale=240&ma=no&datalen=300
+2026-08-26	金一文化	1	0	1	1	10		0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002721=/CN_MarketDataService.getKLineData?symbol=sz002721&scale=240&ma=no&datalen=300
+2026-08-27	青山纸业	1	2	3	1	10	1 2	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh600103=/CN_MarketDataService.getKLineData?symbol=sh600103&scale=240&ma=no&datalen=300
+2026-08-31	潞化科技	1	1	2	1	10	1	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh600691=/CN_MarketDataService.getKLineData?symbol=sh600691&scale=240&ma=no&datalen=300
+2026-09-01	国芳集团	1	2	3	1	10	1 2	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh601086=/CN_MarketDataService.getKLineData?symbol=sh601086&scale=240&ma=no&datalen=300
+2026-09-01	澳洋健康	1	0	1	1	10	6 8	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002172=/CN_MarketDataService.getKLineData?symbol=sz002172&scale=240&ma=no&datalen=300
+2026-09-02	郑州煤电	1	2	3	0	10	1 2	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh600121=/CN_MarketDataService.getKLineData?symbol=sh600121&scale=240&ma=no&datalen=300
+2026-09-03	光洋股份	1	1	2	1	10	1	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002708=/CN_MarketDataService.getKLineData?symbol=sz002708&scale=240&ma=no&datalen=300
+2026-09-04	双环传动	1	0	1	0	10		0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002472=/CN_MarketDataService.getKLineData?symbol=sz002472&scale=240&ma=no&datalen=300
+2026-09-07	爱仕达	1	2	3	1	10	1 2	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002403=/CN_MarketDataService.getKLineData?symbol=sz002403&scale=240&ma=no&datalen=300
+2026-09-08	精华制药	1	0	1	1	10	5 7	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002349=/CN_MarketDataService.getKLineData?symbol=sz002349&scale=240&ma=no&datalen=300
+2026-09-09	金正大	1	2	3	1	10	1 2 6	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002470,day,2025-12-15,2026-12-18,320,
+2026-09-10	云煤能源	1	2	3	1	10	1 2 7	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh600792=/CN_MarketDataService.getKLineData?symbol=sh600792&scale=240&ma=no&datalen=300
+2026-09-11	南宁百货	1	1	2	0	10	1	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh600712=/CN_MarketDataService.getKLineData?symbol=sh600712&scale=240&ma=no&datalen=300
+2026-09-16	新华网	0	0	0	0	10		0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh603888=/CN_MarketDataService.getKLineData?symbol=sh603888&scale=240&ma=no&datalen=300
+2026-09-17	中晶科技	1	2	3	1	10	1 2	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz003026=/CN_MarketDataService.getKLineData?symbol=sz003026&scale=240&ma=no&datalen=300
+2026-09-18	绿地控股	1	0	1	1	10		0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh600606=/CN_MarketDataService.getKLineData?symbol=sh600606&scale=240&ma=no&datalen=300
+2026-09-21	中材科技	1	0	1	1	10		0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002080=/CN_MarketDataService.getKLineData?symbol=sz002080&scale=240&ma=no&datalen=300
+2026-09-22	哈药股份	1	1	2	1	10	1	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh600664=/CN_MarketDataService.getKLineData?symbol=sh600664&scale=240&ma=no&datalen=300
+2026-09-24	奥佳华	1	3	4	1	10	1 2 3	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002614=/CN_MarketDataService.getKLineData?symbol=sz002614&scale=240&ma=no&datalen=300
+2026-09-29	深物业A	1	1	2	1	10	1	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz000011=/CN_MarketDataService.getKLineData?symbol=sz000011&scale=240&ma=no&datalen=300
+2026-09-29	万科A	1	0	1	1	10	5 6	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz000002=/CN_MarketDataService.getKLineData?symbol=sz000002&scale=240&ma=no&datalen=300
+2026-10-12	慈文传媒	1	1	2	1	10	1	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002343=/CN_MarketDataService.getKLineData?symbol=sz002343&scale=240&ma=no&datalen=300
+2026-10-16	崇达技术	1	1	2	0	10	1 8	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002815=/CN_MarketDataService.getKLineData?symbol=sz002815&scale=240&ma=no&datalen=300
+2026-10-22	大业股份	1	4	5	1	10	1 2 3 4	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh603278=/CN_MarketDataService.getKLineData?symbol=sh603278&scale=240&ma=no&datalen=300
+2026-10-26	榕基软件	1	1	2	0	10	1	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002474=/CN_MarketDataService.getKLineData?symbol=sz002474&scale=240&ma=no&datalen=300
+2026-11-02	皇台酒业	1	1	2	1	10	1 5	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz000995=/CN_MarketDataService.getKLineData?symbol=sz000995&scale=240&ma=no&datalen=300
+2026-11-05	深中华A	1	1	2	1	10	1	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz000017=/CN_MarketDataService.getKLineData?symbol=sz000017&scale=240&ma=no&datalen=300
+2026-11-11	文投控股	1	2	3	1	10	1 2 6 7 9 10	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh600715=/CN_MarketDataService.getKLineData?symbol=sh600715&scale=240&ma=no&datalen=300
+2026-11-17	华东重机	1	2	3	1	10	1 2	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002685=/CN_MarketDataService.getKLineData?symbol=sz002685&scale=240&ma=no&datalen=300
+2026-11-23	华东重机	1	0	1	1	10	3 4 5 6	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002685=/CN_MarketDataService.getKLineData?symbol=sz002685&scale=240&ma=no&datalen=300
+2026-11-23	中京电子	1	2	3	1	10	1 2	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002579=/CN_MarketDataService.getKLineData?symbol=sz002579&scale=240&ma=no&datalen=300
+2026-11-24	东山精密	1	0	1	0	10	9	0	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002384,day,2025-12-15,2026-12-18,320,
+2026-11-26	金牛化工	1	2	3	1	10	1 2	1	https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600722,day,2025-12-15,2026-12-18,320,
+2026-11-30	润和软件	1	1	2	1	10	1	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz300339=/CN_MarketDataService.getKLineData?symbol=sz300339&scale=240&ma=no&datalen=300
+2026-12-01	先导基电	1	2	3	1	10	1 2	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh600641=/CN_MarketDataService.getKLineData?symbol=sh600641&scale=240&ma=no&datalen=300
+2026-12-02	神州数码	1	0	1	1	10	2 3	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz000034=/CN_MarketDataService.getKLineData?symbol=sz000034&scale=240&ma=no&datalen=300
+2026-12-04	中电鑫龙	1	0	1	1	10	4 5 6	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002298=/CN_MarketDataService.getKLineData?symbol=sz002298&scale=240&ma=no&datalen=300
+2026-12-07	华胜天成	0	1	0	0	10	1 3 5 6	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh600410=/CN_MarketDataService.getKLineData?symbol=sh600410&scale=240&ma=no&datalen=300
+2026-12-08	电科网安	1	3	4	1	10	1 2 3 6	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002268=/CN_MarketDataService.getKLineData?symbol=sz002268&scale=240&ma=no&datalen=300
+2026-12-09	荣联科技	1	0	1	0	10	4 5 7 8 10	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002642=/CN_MarketDataService.getKLineData?symbol=sz002642&scale=240&ma=no&datalen=300
+2026-12-10	西安饮食	1	3	4	1	10	1 2 3 6	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz000721=/CN_MarketDataService.getKLineData?symbol=sz000721&scale=240&ma=no&datalen=300
+2026-12-10	东信和平	1	1	2	1	10	1 5	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002017=/CN_MarketDataService.getKLineData?symbol=sz002017&scale=240&ma=no&datalen=300
+2026-12-14	九安医疗	1	1	2	1	10	1	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002432=/CN_MarketDataService.getKLineData?symbol=sz002432&scale=240&ma=no&datalen=300
+2026-12-14	康力源	1	1	2	1	10	1	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz301287=/CN_MarketDataService.getKLineData?symbol=sz301287&scale=240&ma=no&datalen=300
+2026-12-15	中兴商业	1	0	1	0	10		0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz000715=/CN_MarketDataService.getKLineData?symbol=sz000715&scale=240&ma=no&datalen=300
+2026-12-16	电科芯片	1	1	2	1	10	1	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sh600877=/CN_MarketDataService.getKLineData?symbol=sh600877&scale=240&ma=no&datalen=300
+2026-12-17	九安医疗	1	0	1	0	10	3 4	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002432=/CN_MarketDataService.getKLineData?symbol=sz002432&scale=240&ma=no&datalen=300
+2026-12-17	电科网安	1	0	1	1	10	6 7 8 9 10	1	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz002268=/CN_MarketDataService.getKLineData?symbol=sz002268&scale=240&ma=no&datalen=300
+2026-12-18	中广核技	1	1	2	1	10	1	0	https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_sz000881=/CN_MarketDataService.getKLineData?symbol=sz000881&scale=240&ma=no&datalen=300

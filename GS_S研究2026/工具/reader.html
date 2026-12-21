@@ -1,0 +1,189 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GS_S · 2026 盘中笔记研究</title>
+<style>
+:root{--fg:#192d35;--bg:#f5f4ef;--line:#d9dfdb;--teal:#00665f;--dark:#142f35;--dim:#5b6e72;--up:#a63325;--dn:#087856}*{box-sizing:border-box}body{font:16px/1.85 'Microsoft YaHei UI','PingFang SC',sans-serif;color:var(--fg);margin:0;background:var(--bg)}a{color:var(--teal);text-underline-offset:4px}h1,h2,h3,p{margin:0 0 .8em}h1,h2{font-family:'Source Han Serif SC','SimSun',serif;font-weight:700;line-height:1.36}h1{font-size:32px}h2{font-size:24px}h3{font-size:17px}small,.dim{font-size:13px;color:var(--dim)}button,input,select{font:inherit;font-size:14px;border:1px solid var(--line);padding:6px 10px;border-radius:5px;background:white;color:var(--fg);max-width:100%}input{width:100%}button,summary,select{cursor:pointer}button:hover,button.sel{color:#fff;background:var(--teal)}header{background:var(--dark);color:white;position:sticky;top:0;z-index:4}header>div{display:flex;align-items:center;justify-content:space-between;max-width:1530px;padding:11px 3%;margin:auto;gap:7px}header b{font:700 19px Georgia,'Microsoft YaHei',sans-serif;letter-spacing:1px}header i{font:normal 13px Georgia;color:#eabf83;margin-left:12px}header button{background:none;color:#e3e9e4;border:1px solid #5a7576;padding:3px 12px}header button.sel{background:#f3e7cd;color:#1f3534;border-color:#f3e7cd}.wrap{max-width:1530px;margin:auto;display:grid;grid-template-columns:285px minmax(0,1fr);gap:26px;padding:24px 3%}aside{position:sticky;top:83px;height:calc(100vh - 104px);display:flex;flex-direction:column;gap:10px}.links{overflow-y:auto;scrollbar-width:thin}.links button{border:0;width:100%;display:block;background:transparent;text-align:left;margin:1px 0;padding:7px 9px;line-height:1.55}.links button.sel{background:#d5e8e4;color:#124641;font-weight:bold}.links button:hover{background:#e3ebe6;color:var(--teal)}.links button small{font-size:12px;display:block;padding-left:47px;font-weight:400}.dt{display:inline-block;width:47px;font:13px Consolas;color:var(--teal)}.row{display:flex;align-items:center;flex-wrap:wrap;gap:7px}.spread{justify-content:space-between}.topline{font:13px/1.6 Consolas,'Microsoft YaHei',sans-serif;color:var(--teal);letter-spacing:1px;margin-bottom:13px}
+main{min-width:0}.paper{padding:32px 4%;background:white;border:1px solid var(--line);border-radius:7px;margin-bottom:15px}section{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}.context{background:#e6efeb;border-radius:6px;padding:14px 20px;margin:16px 0;color:#204a43;font-size:14px}.note{font-size:18px;line-height:2;border-left:4px solid #bd8241;padding:5px 18px;background:#fbf8f1;margin:16px 0}.sc{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.75}td,th{text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;padding:8px 9px;font-variant-numeric:tabular-nums}th{background:#f0f4f1;color:#436164;font-size:13px}td:first-child,th:first-child{text-align:left}.up{color:var(--up)}.dn{color:var(--dn)}.link{background:none;border:none;color:var(--teal);text-decoration:underline;text-underline-offset:4px;padding:0;text-align:left}.pill{color:var(--teal);background:#e5f0ea;padding:3px 7px;font-size:12px}.quote{font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}.quote img,.comments img{max-width:100%;max-height:480px;cursor:zoom-in;display:block;margin:10px 0}details{margin-top:14px}summary{font-weight:bold;color:var(--teal)}.comment{padding:12px 0;border-bottom:1px dashed var(--line);overflow-wrap:anywhere}.question{background:#f6f6f2;padding:6px 10px;font-size:14px;color:var(--dim);margin:4px 0}.by{color:var(--teal);font-weight:bold}.caption{color:var(--dim);font-size:13px;line-height:1.75;margin-top:10px}.warn{color:#955517}.legend{font-size:13px;color:var(--dim);margin:6px 0}.hero{max-width:860px;margin:0 auto}.hero section{scroll-margin-top:84px}.hero p{line-height:2}.hero h3{color:#005f58;font-size:18px;margin:1.3em 0 .4em}.hero td,.hero th{white-space:normal;text-align:left;min-width:82px;vertical-align:top}.hero td:first-child{font-weight:bold}.hero strong{color:#794522}.hero a{overflow-wrap:anywhere}dialog{max-width:98vw;max-height:98vh;padding:8px;border:0}dialog::backdrop{background:#122028dc}dialog img{cursor:zoom-out;max-width:94vw}dialog button{display:block;position:sticky;top:0}.next{display:flex;justify-content:space-between;margin:15px 0}#more{display:none}#reset{border:none;padding:0;background:none;color:var(--teal)}.path button{padding:3px 9px;font-size:13px}.mini{min-width:84px}svg{max-width:100%}.txt{color:#284f59}.mark{font-weight:bold;color:#865523}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}aside{position:static;height:auto}.links{max-height:158px}header b{font-size:15px;white-space:nowrap}header i{display:none}header button{font-size:13px;padding:4px 7px}.paper{padding:20px 16px}.note{font-size:16px;padding:6px 10px}.hero{font-size:16px}h1{font-size:26px}h2{font-size:21px}#mb{display:none}#more{display:block}.row{gap:5px}.quote img{max-height:none}.context{padding:10px}.hero td{min-width:105px}}
+@media print{header,aside,dialog,.next,.ctrl{display:none!important}.wrap{display:block}.paper{border:none}.sc{overflow:visible}body{font-size:12pt;background:#fff}.hero{max-width:100%}h2,h3{break-after:avoid}tr,img{break-inside:avoid}}
+.deepRead{min-width:0;margin:24px 0 16px;border-top:2px solid #26756d;padding-top:11px;line-height:1.9}.deepRead h3{font-size:1.18em;line-height:1.6;margin:10px 0}.deepRead p{margin:0 0 13px;line-height:1.9}.deepRead p b,.deepTime{color:#17665d}.deepNav,.deepControls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}.deepNav{justify-content:space-between;color:#17665d;font-weight:600}.deepNav span{margin-right:auto}.deepTape{margin:15px 0;min-width:0}.deepTape summary{cursor:pointer;font-size:14px;font-weight:600}.deepControls{margin:10px 0}.deepControls input{width:0;min-width:50px;flex:1;accent-color:#17665d;padding:0}.deepControls button{padding:3px 9px;font-size:13px;border:1px solid #cddcd7;color:#14574d;background:#f4f8f6;border-radius:5px;cursor:pointer}.deepTape small,.deepTime{display:block;font-size:12px;line-height:1.65}.deepTape small{margin:7px 0;color:#637579}.deepRead .barData table{width:100%;font-size:12px;font-variant-numeric:tabular-nums}.deepRead .barData table :is(td,th){padding:5px 6px;white-space:nowrap;text-align:right}.deepRead .barData table :is(td,th):first-child{position:sticky;left:0;background:#f2f7f5;text-align:left;z-index:1}.barData :is(td,th):nth-child(3){background:#f1f7f6;font-weight:600}.deepRead .barData a{color:#245c58;font-size:12px}.deepRead .barData .srcLink svg{display:none}.deepRead .barData .sc,.deepRead .barData .tableScroll{max-width:100%;overflow:auto;margin:7px 0}
+.lineRead{margin:12px 0;min-width:0}.caseKicker{font-size:13px;color:#8a562b;font-weight:600;letter-spacing:.05em;margin:21px 0 8px}.caseSteps{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:9px 0}.caseSteps button,.minuteCase select{font:inherit;font-size:13px;border:1px solid #cbdbd4;background:#fff;color:#165751;border-radius:5px;padding:4px 8px;cursor:pointer}.caseSteps input{flex:1;width:0;min-width:65px;accent-color:#17665d;padding:0}.lineRead details{border:0;border-top:1px solid #dbe3df;padding:0;margin:0;border-radius:0;scroll-margin-top:84px}.lineRead details summary{color:#174943;font-size:15px;font-weight:600;line-height:1.7;cursor:pointer;padding:12px 0;white-space:normal}.lineRead details[open] summary{color:#95561d}.lineRead blockquote{padding:10px 13px;background:#faf6ef;margin:6px 0 12px;border-left:3px solid #cda46d}.lineRead table{font-size:12px;line-height:1.7;min-width:100%;font-variant-numeric:tabular-nums}.lineRead table :is(th,td){padding:5px;white-space:nowrap;text-align:right}.lineRead table :is(th,td):first-child{text-align:left;background:#f3f8f6;position:sticky;left:0;z-index:1}.lineRead :is(.sc,.tableScroll){max-width:100%;overflow:auto;margin:10px 0}.minuteCase small{display:block;color:#60746e;line-height:1.6;font-size:12px;margin:10px 0}.minuteData :is(th,td):nth-child(3){background:#edf7f5;font-weight:600}.lineRead .readPart .srcLink{display:inline;white-space:normal}.lineRead .readPart p{overflow-wrap:anywhere}.lineRead .readPart p a{color:#16625a}
+</style><header><div><b>GS_S <i>2026 / A 股短线研究</i></b><div class="row"><button id="report">深度解剖</button><button id="daily">逐篇核对</button><button id="more">目录</button></div></div></header>
+<div class="wrap"><aside id="mb"></aside><main id="main"></main></div><dialog id="photo"><button onclick="this.parentElement.close()">关闭大图</button><img id="full"></dialog>
+<script id="dataset" type="application/json">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id),{A,M,ms,pics,summary,outline,sources}=JSON.parse($('dataset').textContent)
+const enc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const link=(url,t)=>'<a rel="noreferrer" target="_blank" href="'+enc(url)+'">'+enc(t)+'</a>'
+const num=x=>x==null?'—':Number(x).toFixed(2), pct=x=>x==null?'—':'<span class="'+(x>0?'up':x<0?'dn':'')+'">'+(x>0?'+':'')+num(x)+'%</span>'
+const tbl=(heads,rows)=>'<div class="sc"><table><thead><tr>'+heads.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+const dstr=d=>d.slice(0,2)+'/'+d.slice(-2), table=A.map(x=>[x.key,x.title,x.tag,x.note,x.deep?.title,x.deep?.linecase?.chapters.flat(2).join(' '),...(x.deep?.parts||[]).flat(),...x.stocks.map(s=>s.n+s.code),...(x.entry||[]).map(r=>r.join(' ')),...x.body.map(t=>t.text||''),...x.cs.map(c=>c.t)].join(' ').toLowerCase())
+let last='1218',month='',kind='',term='',mode='',blind=false,after=false,results=[]
+const jump=d=>{if(last!==d)after=false;if(location.hash==='#d'+d)render();else location.hash='d'+d}
+function picker(){
+ $('mb').innerHTML='<div class="row spread"><b>238 篇 · 全年索引</b><button id="reset">清空筛选</button></div><input id="term" placeholder="检索股名、题材、正文或留言" aria-label="关键词"><div class="row"><select id="month" aria-label="月份"><option value="">全部月份</option>'+Object.keys(ms).sort().map(m=>'<option value="'+m+'">'+m+' 月</option>').join('')+'</select><select id="kind" aria-label="记录类型"><option value="">全部记录</option><option value="buy">有买入或加仓</option><option value="sell">有卖出或减仓</option><option value="T">有双向操作</option><option value="off">非交易日</option><option value="pic">有配图</option></select></div><div class="caption" id="count"></div><div class="links" id="list"></div><small>← → 切换筛选内文章　·　编号 # 对应原留言序号</small>'
+ for(let [id,v] of [['month',month],['kind',kind],['term',term]])$(id).value=v
+ $('reset').onclick=()=>{term=month=kind='';picker();listing()}
+ for(let id of ['month','kind','term'])$(id).oninput=()=>{month=$('month').value;kind=$('kind').value;term=$('term').value;listing()}
+}
+function listing(){
+ results=A.filter((x,i)=>(!month||x.key.startsWith(month))&&term.trim().toLowerCase().split(/\s+/).every(t=>table[i].includes(t))&&(!kind|| (kind==='off'?!M[x.day]:kind==='pic'?x.body.some(y=>y.image):x.stocks.some(s=>(kind==='buy'?'+补':kind==='sell'?'-':kind).includes(s.k)))))
+ $('count').textContent=results.length+' 篇 · 搜索包含读者发言与对照股'
+ $('list').innerHTML=results.map(x=>'<button data-day="'+x.key+'" class="'+(x.key===last?'sel':'')+'"><span class="dt">'+dstr(x.key)+'</span>'+enc(x.title)+'<small>'+(!blind||after?enc(x.tag):x.clock)+'</small></button>').join('')||'没有匹配的帖子'
+ const a=$('list').querySelector('.sel');if(a)$('list').scrollTop=a.offsetTop-$('list').offsetTop-75
+ for(let el of document.querySelectorAll('[data-shift]'))el.disabled=!shift(el.dataset.shift,false)
+}
+function shift(v,go=true){const i=results.findIndex(x=>x.key===last),x=results[i+Number(v)];if(x&&go)jump(x.key);return !!x}
+const nav='<div class="next"><button data-shift="-1">← 上一篇</button><button data-shift="1">下一篇 →</button></div>'
+const img=(id,alt)=>'<img loading="lazy" src="data:image/jpeg;base64,'+pics[id]+'" alt="'+enc(alt)+'" title="点开大图">'
+function textBody(x){
+ let j=0;return '<div class="quote">'+x.body.map(v=>v.image?img(x.key+'_'+(++j),'正文图 '+j):'<p>'+enc(v.text)+'</p>').join('')+'</div>'
+}
+function comments(x,only){
+ let p=x.body.filter(t=>t.image).length
+ return '<div class="comments">'+x.cs.map(c=>{
+ let pl=JSON.parse(c.images).map(v=>img(x.key+'_'+(++p),'留言 #'+c.seq)).join('')
+ if(only&&!c.a)return ''
+ return '<div class="comment"><small>#'+c.seq+'　<span class="'+(c.a?'by':'')+'">'+(c.a?'作者':'读者')+'</span>　'+enc(c.s)+(c.p?'　回复 #'+c.p:'')+'</small>'+(only&&c.p?'<div class="question">#'+c.p+'　'+enc(x.cs[c.p-1].t)+'</div>':'')+'<div>'+enc(c.t||(!pl?'〔原库未保留内容〕':''))+pl+'</div></div>'}).join('')+'</div>'
+}
+function stats(m){return '<b>'+m.day.slice(5)+'　涨停 '+m.up+'　炸板 '+m.fail+'　复算封板率 '+m.calc+'%</b>　'+(m.warn?'<span class="warn">报道原值 '+m.rate+'%，与家数不符</span> ':'')+'<br>'+link(m.url,m.title)+' <small>· '+m.t+'</small>'+(m.amt||m.example?'<br>'+(m.amt?'成交额约 '+m.amt+'　':'')+(m.example?'强股举例　'+enc(m.example):''):'')}
+function spark(y){
+ if(!y.trail)return '—'
+ let v=y.trail,lo=Math.min(...v),range=Math.max(...v)-lo||1
+ let pts=v.map((p,i)=>(2+i*13)+','+(22-(p-lo)*18).toFixed(1)).join(' ')
+ return '<svg width="70" height="24" viewBox="0 0 70 24" style="vertical-align:middle" aria-label="前六次收盘走势"><polyline stroke="#496b71" stroke-width="1.5" fill="none" points="'+pts+'"/></svg><br>'+pct(y.prev5)
+}
+function stocktable(x){
+ return tbl(['动作 / 标的','此前五日','前收','开盘幅度','当日高 / 低','收盘','收盘幅度','下一日开盘','下一日收盘','行情'],x.stocks.map(y=>['<span class="pill">'+y.a+'</span>　<button class="link" data-stock="'+y.n+'">'+enc(y.n)+'</button>',spark(y),num(y.y),pct(y.gap),y.q?num(y.q[2])+' / '+num(y.q[3]):'—',num(y.q?.[1]),pct(y.change),pct(y.no),pct(y.nc),y.code?link(y.url,y.code):'—']))
+}
+function caseMarkup(x){
+ const z=x.deep?.linecase;if(!z)return '';
+ const btxt=s=>s.split(/(\*\*.*?\*\*|\[[^\]]+\]\([^)]+\)|第(?:2|5|6|7|8|9|10|11|13|15|16|17|18|19|20)条)/g).map(t=>{
+  if(t.startsWith('**'))return '<b>'+enc(t.slice(2,-2))+'</b>';
+  const m=t.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+  if(m){
+   let k=m[2].match(/#d(\d{4})$/);
+   if(k)return '<button class="link" data-day="'+k[1]+'">'+enc(m[1])+'</button>';
+   if(m[2].startsWith('https://'))return link(m[2],m[1]);
+  }
+  
+  return enc(t)
+ }).join('');
+ const ppt=t=>{
+  if(t.startsWith('|')){
+   const r=t.split('\n').map(l=>l.split('|').slice(1,-1).map(v=>enc(v.trim())));
+   return tbl(r[0],r.slice(2));
+  }
+  return t.startsWith('> ')?'<blockquote>'+btxt(t.slice(2))+'</blockquote>':'<p>'+btxt(t)+'</p>'
+ };
+ const sections=z.chapters.map(([heading,body],i)=>'<details class="readPart" '+(i===0?'open':'')+'><summary>'+enc(heading)+'</summary>'+body.map(ppt).join('')+'</details>').join('');
+ return '<div class="lineRead"><div class="caseKicker">逐句复盘　·　14 节</div><h3>三笔旧仓，为什么只留网安？</h3>'+z.intro.map(ppt).join('')+
+ '<div class="caseSteps"><button data-ch="5">卖芯片</button><button data-ch="6">九安两次进场</button><button data-ch="8">买中广核</button><button data-ch="11">板位统计</button><button data-ch="all">展开全文</button></div>'+
+ '<details class="minuteCase" open><summary>一分钟对照　·　开盘至发帖前</summary><select aria-label="选择参照组">'+Object.keys(caseGroups).map(t=>'<option>'+t+'</option>').join('')+'</select><div class="caseSteps"><button data-tick="-1" aria-label="前一分钟">−</button><input aria-label="开盘至10点20" type="range" min="0" max="50" value="1"><button data-tick="1" aria-label="后一分钟">＋</button></div><div class="minuteData">'+minuteGrid(z,0,1)+'</div><small>09:30 取开盘价，其后按新浪分钟末价。涨跌相对昨收，均价按日内累计额和量估算。封单与本人委托无法由此还原。</small></details>'+sections+
+ '<div class="caseKicker">近月版摘记　·　五分钟对照</div></div>';
+}
+const caseGroups={
+ '核方向 · 隔夜排序':'中广核技 兰石重装 百利电气 海陆重工 中核科技 中洲特材 巨轮智能',
+ '持仓 · 四次决定':'电科芯片 电科网安 九安医疗 中广核技',
+ '网安 · 领涨和跟随':'电科网安 电科芯片 二六三 东信和平 海能达 神州信息 格尔软件 国盾量子',
+ '九安 · 独立修复':'九安医疗 浙大网新 航锦科技 每日互动 杭钢股份',
+ '指数和光模块':'沪指 创业板 科创50 新易盛 天孚通信 中际旭创 通信ETF 芯片ETF',
+ '海南和消费':'海汽集团 海南发展 峨眉山A 西安饮食 中国中免',
+ '机器人和国产算力':'首开股份 兆威机电 鸣志电器 机器人ETF 常山北明 荣联科技 拓维信息 华胜天成'
+};
+function minuteGrid(z,g,i){
+ const tim=i<30?'09:'+String(30+i):'10:'+String(i-30).padStart(2,'0');
+ const val=v=>v==null?'—':v.toFixed(v<2?3:2);
+ const r=Object.values(caseGroups)[g].split(' ').map(n=>{
+  const v=z.prices[n],a=v[i];
+  return [enc(n),pct(v[0][1]),pct(a[1]),val(a[0]),val(a[4]),val(a[2]),val(a[3])];
+ });
+ return '<b class="deepTime">'+tim+(i?'　分钟结束':'　开盘')+'</b>'+tbl(['对象','开幅',tim,'价格','均价','高','低'],r);
+}
+function updateMinute(el,delta=0){
+ const box=el.closest('.minuteCase'),key=box.closest('[data-replay]').dataset.replay,slider=box.querySelector('input');
+ slider.value=Number(slider.value)+delta;
+ box.querySelector('.minuteData').innerHTML=minuteGrid(A.find(x=>x.key===key).deep.linecase,box.querySelector('select').selectedIndex,Number(slider.value));
+}
+document.addEventListener('input',e=>{if(e.target.matches('.minuteCase input,.minuteCase select'))updateMinute(e.target)});
+document.addEventListener('click',e=>{
+ let b=e.target.closest('.lineRead button');if(!b)return;
+ if('tick' in b.dataset)updateMinute(b,Number(b.dataset.tick));
+ if(!('ch' in b.dataset))return;
+ const all=[...b.closest('.lineRead').querySelectorAll('.readPart')];
+ if(b.dataset.ch==='all'){
+  const expand=all.some(t=>!t.open);
+  all.forEach(t=>t.open=expand);b.textContent=expand?'收起全文':'展开全文';return
+ }
+ let t=all[Number(b.dataset.ch)];t.open=true;t.scrollIntoView({block:'start'});
+});
+function deepView(x){
+ const z=x.deep;if(!z)return '';
+ const nav=(k,s)=>k?'<button class="link" data-day="'+k+'">'+s+'</button>':'';
+ const jump=nav(z.newer,'← 较新')+nav(z.older,'往前读 →');
+ const head='<div class="deepNav"><span>近月精读　'+String(z.pos).padStart(2,'0')+' / 25</span>'+jump+'</div>';
+ const note=z.parts.map(([h,s])=>'<p><b>'+enc(h)+'</b>　'+enc(s)+'</p>').join('');
+ const widget=z.rows?'<details class="deepTape" open><summary>五分钟对照 · 发帖前截至 '+z.stamp+'</summary><div class="deepControls"><button data-step="-1" aria-label="前五分钟">−</button><input aria-label="盘中时间" type="range" min="1" max="48" step="1" value="'+z.cut+'"><button data-step="1" aria-label="后五分钟">＋</button><button data-resetbar>回到帖前</button></div><div class="barData">'+deepTable(z,z.cut)+'</div><small>涨跌相对前收。现价为该段收盘，均价按当日累计成交额与成交量估算。ETF供对比，点击名称可查新浪滚动行情。'+(x.key==='1202'?'直真科技缺13:15数据，此后不估均价。':'')+'</small></details>':'<small>周末预案 · 后续行情仅用于回看。</small>';
+ return '<div class="deepRead" data-replay="'+x.key+'">'+head+caseMarkup(x)+'<h3>'+enc(z.title)+'</h3>'+note+widget+'<div class="deepNav">'+jump+'</div></div>';
+}
+function deepTable(z,j){
+ const minutes=(j>24?660:570)+j*5;
+ const stamp=String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
+ const money=v=>v==null?'—':Number(v).toFixed(v<2?3:2);
+ const rows=z.rows.map(([n,u,y,list])=>{
+  const r=list[j-1],change=v=>pct(100*(v/y-1)),name=link(u,n);
+  return [name,change(list[0][0]),...(r?[change(r[3]),money(r[3]),money(r[4]),money(r[1]),money(r[2])]:Array(5).fill('—'))];
+ });
+ return '<b class="deepTime">'+stamp+(j<=z.cut?'　发帖前':'　事后核对 · 发帖时尚未走完')+'</b>'+tbl(['标的','今开',stamp,'现价','均价','段高','段低'],rows);
+}
+function readBar(el,step=0){
+ const box=el.closest('[data-replay]');if(!box)return;
+ const z=A.find(x=>x.key===box.dataset.replay).deep,input=box.querySelector('input');
+ input.value=step===null?z.cut:Number(input.value)+step;
+ box.querySelector('.barData').innerHTML=deepTable(z,Number(input.value));
+}
+document.addEventListener('input',e=>{if(e.target.matches('.deepControls input'))readBar(e.target)});
+document.addEventListener('click',e=>{
+ let b=e.target.closest('.deepControls button');if(b)readBar(b,b.hasAttribute('data-resetbar')?null:Number(b.dataset.step));
+});
+function daypage(x){
+ let m=M[x.day],p=M[x.pre],mo=ms[x.key.slice(0,2)],open=x.clock>='09:30',show=!blind||after
+ const panel='<div class="paper"><div class="row spread"><div class="topline">'+x.day+'　'+x.clock+'　/　'+(m?(open?'盘中':'盘前'):'休市')+'　/　第 '+(A.indexOf(x)+1)+' 篇</div>'+link(x.link,'微信原帖 ↗')+'</div><h1>'+enc(x.title)+'</h1><div class="ctrl row"><button id="blind" class="'+(blind?'sel':'')+'">'+(blind?'退出遮挡':'遮住分析与后市')+'</button>'+(blind?'<button id="reveal">'+(after?'重新遮住':'揭晓分析与后市')+'</button>':'')+'</div><div class="context"><small>发帖前最近一个交易日</small><br>'+stats(p)+'<br>近'+p.series.length+'日涨停家数　'+p.series.join(' → ')+'<br>上证 '+pct(p.idx[0][3])+'　创业板 '+pct(p.idx[1][3])+(m&&open?'<br>今日开盘　上证 '+pct(m.idx[0][2])+'　创业板 '+pct(m.idx[1][2]):'')+'</div>'
+ let raw='<h3>原帖与配图</h3>'+textBody(x)
+ let study='<div class="topline">研究判断　/　'+x.tag+'</div><div class="note">'+enc(x.note)+'</div><p class="caption">解读可能使用后来回复或次日补记。核对当时原话，请展开下方原帖与问答。</p>'
+ study+=deepView(x)
+ const go=(d,t)=>'<button data-day="'+d+'" class="link">'+t+'</button>'
+ if(x.entry||x.back)study+='<div class="context"><b>交易线索</b>'+(x.entry||[]).map(([n,h,w,k,j])=>'<div><span class="mark">'+n+' · '+h+'</span>　'+w+'。 '+(k==='-'?j:go(k,dstr(k)+' '+j+' →'))+'</div>').join('')+(x.back||[]).map(([d,n])=>'<div>'+go(d,'← '+dstr(d)+' '+n+' 的买入依据')+'</div>').join('')+'<small>后续日期指披露相关动作的文章，可能只涉及部分仓位。手法与动机含研究推断。</small></div>'
+ if(x.extra)study+='<div class="context"><b>跨帖核对 · 单列于主样本之外</b>'+x.extra.map(([n,k,w])=>'<div><span class="mark">'+n+'</span>　'+w+' '+go(k,'核对 '+dstr(k)+' →')+'</div>').join('')+'<small>后帖支持持仓，不能还原原委托何时、以何价成交。</small></div>'
+ let tape=m?'<section><h3>收盘后核对</h3>'+stats(m)+tbl(['指数','开盘','开盘幅度','收盘','全天'],m.idx.map(([o,c,a,b],i)=>[link(sources[i],['上证指数','创业板指','深证成指'][i]),num(o),pct(a),num(c),pct(b)]))+'</section>':'<div class="context">休市日。原文中的预测留到下一篇交易日再检验。</div>'
+ let stk=x.stocks.length?'<section><h3>个股对照</h3>'+stocktable(x)+'<div class="caption">点股名检索全年。折线只画发帖前六个市场交易日的收盘，各股独立缩放，前五日涨幅不含当天。买加、卖减均可能仅涉及部分仓位。后证买入由后续帖子还原，待证或观察不算成交，对照仅用于比较。涨跌幅按各自前收计算，次日指下一市场交易日。横线表示无对应价格或不在股票样本内。日线不能确定进出价格。</div></section>':''
+ let monthPanel='<div class="paper"><div class="topline">'+x.key.slice(0,2)+' 月　/　连续阅读</div><h2>'+mo[0]+'</h2><p>'+mo[1]+'</p><div class="row path">'+mo[2].split(' ').map(k=>'<button data-day="'+k+'">'+dstr(k)+'</button>').join('')+'</div></div>'
+ let replies='<section><details><summary>作者留言与上下文 · '+x.cs.filter(c=>c.a).length+' 条</summary>'+comments(x,true)+'</details><details><summary>完整留言串 · '+x.cs.length+' 条，含作者</summary>'+comments(x,false)+'</details><div class="caption">保留库中序号与显示时间，隐去昵称。序号不是时间顺序，无父序号时不强配问题。相对时间以当时采集页为准。'+(x.state==='partial'?'此篇有一条缺失内容。':'')+'</div></section>'
+ $('main').innerHTML=panel+(show?study+'<details><summary>展开原文、买卖图和聊天图</summary>'+raw+'</details>'+replies+tape+stk:'<p class="caption">先写下谁必须继续强、什么表现会让你撤单或卖出。这里只保留原文，作者可能已写出早盘动作。</p>'+raw)+nav+'</div>'+(show?monthPanel:'')
+ $('blind').onclick=()=>{blind=!blind;after=false;daypage(x);listing()}
+ if($('reveal'))$('reveal').onclick=()=>{after=!after;daypage(x);listing()}
+}
+function render(){
+ let hash=decodeURIComponent(location.hash.slice(1)),x=A.find(x=>hash==='d'+x.key)
+ if(x){if(!results.some(r=>r.key===x.key)){month=term=kind='';mode=''}if(x.key!==last)after=false;last=x.key;if(mode!=='day')picker();mode='day';daypage(x);listing()}
+ else{mode='report';$('mb').innerHTML='<div class="topline">阅读目录　/　2026</div><div class="links">'+outline.map(([k,t])=>'<button data-head="'+k+'">'+t+'</button>').join('')+'</div><button data-day="1218">从 12 月 18 日往前精读 →</button><button data-day="0105">从 1 月 5 日逐篇读起 →</button><small>覆盖至 12 月 18 日<br>可离线阅读，外部原始链接需联网</small>';$('main').innerHTML='<article class="paper hero">'+summary+'</article>'}
+ $('daily').className=x?'sel':'';$('report').className=x?'':'sel'
+ if(innerWidth<=860)$('mb').style.display='none'
+ window.scrollTo(0,0);if(!x&&/^s\d+$/.test(hash))$(hash)?.scrollIntoView()
+}
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(e.target.matches('.quote img,.comments img')){$('full').src=e.target.src;$('photo').showModal()}
+ if(!b)return
+ let y=b.dataset
+ if(y.day){if(!results.some(r=>r.key===y.day)){month=term=kind='';mode=''}jump(y.day)}
+ if(y.head)location.hash=y.head
+ if(y.shift)shift(y.shift)
+ if(y.stock){term=y.stock;month=kind='';picker();listing();if(innerWidth<=860){$('mb').style.display='flex';window.scrollTo(0,0)}}
+})
+$('photo').onclick=()=>$('photo').close()
+$('report').onclick=()=>{location.hash='home';window.scrollTo(0,0)}
+$('daily').onclick=()=>jump(last)
+$('more').onclick=()=>{$('mb').style.display=getComputedStyle($('mb')).display==='none'?'flex':'none';window.scrollTo(0,0)}
+window.onresize=()=>{if(innerWidth>860)$('mb').style.display='flex'}
+window.onhashchange=render
+document.addEventListener('keydown',e=>{if(mode!=='day'||$('photo').open||e.target.matches('input,select'))return;if(e.key==='ArrowLeft')shift(-1);if(e.key==='ArrowRight')shift(1)})
+render()
+</script></html>
