@@ -24,6 +24,7 @@ def day(s):
     require(date.fromisoformat(s).isoformat()==s,'日期格式 YYYY-MM-DD')
     return s
 def db():
+    require(local("database").is_file(),"本机没有文章库，查帖前请单独恢复数据库。")
     c=sqlite3.connect((local('database')).as_uri()+'?mode=ro',uri=True)
     c.row_factory=sqlite3.Row
     return c
@@ -134,9 +135,13 @@ def load():
 def append(s,x):
     stamp=now();d=x['日期'];t=x['类型']
     validate(x,s,stamp)
-    with closing(db()) as c:
-        if t in ('初判','预测'):require(not posts(c,d),'目标日已有文章，不能补写事前判断')
-        h=fingerprint(c,d)
+    if local('database').is_file():
+        with closing(db()) as c:
+            if t in ('初判','预测'):require(not posts(c,d),'目标日已有文章，不能补写事前判断')
+            h=fingerprint(c,d)
+    else:
+        h='本机无源库，未比对'
+        print(h+'。请确认资料来源与时点，不能将缺库视为无帖。')
     e={'前序':s['head'],'北京时间':stamp.isoformat(timespec='seconds'),'当日库快照':h,'内容':x}
     projected=dict(s,edits=list(s['edits']),rules=dict(s['rules']))
     if t=='修正':
@@ -271,13 +276,15 @@ def main(args):
     elif cmd not in ('状态','自检'):raise ValueError('状态 / 自检 / 查帖 日期 / 草稿 类型 日期 [规则编号] / 提交 文件 / 重建')
     if cmd=='自检':
         require(all(r['编号']==k for k,r in s['rules'].items()),'编号不匹配')
-        with closing(db()) as c:
-            require(c.execute('pragma quick_check').fetchone()[0]=='ok','源库校验失败')
-            print('源库文章',c.execute('select count(*) from posts').fetchone()[0])
+        if local('database').is_file():
+            with closing(db()) as c:
+                require(c.execute('pragma quick_check').fetchone()[0]=='ok','源库校验失败')
+                print('源库文章',c.execute('select count(*) from posts').fetchone()[0])
         print('记录连续，封存预测摘要一致。尾部摘要',s['head'])
     print('规则',len(s['rules']),'记录',len(s['events']))
     print(*stats(s),sep='\n')
-    print('源库新增或变化（自 12/21 起）',changes(s) or '无；仅限已入库内容，不代表微信没有新回复')
+    if not local('database').is_file():print('知识档案模式：未发现本机文章库，未校验原帖或检查新增。')
+    else:print('源库新增或变化（自 12/21 起）',changes(s) or '无；仅限已入库内容，不代表微信没有新回复')
     print('最近核验',s['current']['日期'],s['current']['待查'])
 if __name__=='__main__':
     try:main(sys.argv[1:])
