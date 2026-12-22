@@ -31,7 +31,8 @@ def plan(folder,thread):
         key=item['key']
         tag='[GS_S/'+key+']'
         version=hashlib.sha256(json.dumps(item,sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:12]
-        prompt=f'{tag} 定义 {version}。先按项目 AGENTS.md 同步 Git，再读取管理/定时任务.json 中 key 为 {key} 的最新任务，按每日操作规程执行。后台运行不要触发换机接管。清单缺失、错时、分叉或已有同日结果时避免重复执行。'
+        delivery=('盘前第一页面向读者按重要性排序隔夜消息并说明影响，结合年内手法变化和最近实盘给出选股与可推翻分支。' if key=='morning' else '')+'有正式研究时交付完整中文 PDF 和链接。'
+        prompt=f'{tag} 定义 {version}。先按项目 AGENTS.md 同步 Git，再读取管理/定时任务.json 中 key 为 {key} 的最新任务，按知识节点/每日操作.md 的固定报告标准执行。{delivery}后台不触发换机接管。清单缺失、错时或分叉时不重复执行。同日同任务已有正式结论时不得重写，只核对缺失的交付件及新增证据。'
         found=[j for j in jobs if tag in j['prompt'] or j['name'] in [item['name'],*item.get('aliases',[])]]
         found.sort(key=lambda j:(j.get('target_thread_id')!=thread,j['status']!='ACTIVE',j['id']))
         fields=dict(name=item['name'],rrule=item['rrule'],prompt=prompt,status='ACTIVE',target_thread_id=thread)

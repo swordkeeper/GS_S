@@ -163,8 +163,23 @@ def reports(D,s,write,show):
     for i,x in enumerate(s['events'],1):
         days[x['日期']].append((i,x))
     labels={'预测':'盘前定稿','初判':'收盘初判','起点':'原始复盘 · 不计入前瞻'}
+    # Index dated PDF editions without changing the sealed events or their scores.
+    from urllib.parse import quote
+    editions=defaultdict(list)
+    for folder in (archive('预测'),archive('核验')):
+        for path in sorted(folder.glob('*.pdf'))+sorted((folder/'午后').glob('*.pdf')):
+            entry=re.fullmatch(r'(\d{4})(\d{2})(\d{2})_(.+)',path.stem)
+            if entry:
+                y,m,day,title=entry.groups()
+                key=f'{y}-{m}-{day}'
+            elif path.parent.name=='午后' and re.fullmatch(r'\d{4}-\d{2}-\d{2}',path.stem):
+                key,title=path.stem,'午后推演'
+            else:continue
+            days.setdefault(key,[])
+            href=quote(path.relative_to(D).as_posix())
+            editions[key].append(f'<a href="{href}">PDF · {esc(title)}</a>')
     for d,items in sorted(days.items(),reverse=True):
-        links=[]
+        links=list(editions[d])
         for i,x in items:
             t=x['类型']; directory=archive(t); tag=labels.get(t,t)
             f=f'{d}_{i:05d}_{t}.html'

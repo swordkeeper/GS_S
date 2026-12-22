@@ -73,8 +73,16 @@ def run(root):
     assert m.method.version(m.load()) in (dst/'总大脑.md').read_text('utf8')
     assert '模拟数据' in (dst/'每日档案.html').read_text('utf8')
     assert '开盘附近' in (dst/'黑箱认识论.html').read_text('utf8')
+    # The daily list must also show PDFs that have no matching ledger entry yet.
+    noon=dst/'02_预测'/'午后'
+    noon.mkdir()
+    (noon/'2026-12-24.pdf').touch()
+    (dst/'02_预测'/'20261223_盘前深度推演.pdf').touch()
     h=dst/'打开知识节点.html'
     first=h.read_bytes();m.main(['重建']);assert first==h.read_bytes()
+    index=(dst/'每日档案.html').read_text('utf8')
+    assert 'PDF · 盘前深度推演' in index and 'PDF · 午后推演' in index
+    assert '2026-12-24' in index
     HTMLParser().feed(h.read_text(encoding='utf8'))
     with closing(sqlite3.connect(root/'数据库/GS_S.sqlite3')) as c, c:
         c.execute("insert into posts(day) values (?)",(d,))
