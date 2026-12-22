@@ -88,6 +88,41 @@ def prepare(read,s):
     rows=[tuple(wxdata.alias(v) if j in (4,5,6,9,11) else v for j,v in enumerate(row)) for row in rows]
     return post,rows
 
+def merge_thread(db,aid,old,post,rows):
+    # Keep permanent sequence numbers even if WeChat reorders the thread.
+    from collections import defaultdict,deque
+    def key(row,parent):
+        return parent,row[4],row[7],row[9],tuple(im["sha256"] for im in json.loads(row[10]))
+    known=defaultdict(deque)
+    last=0
+    for row in db.execute("SELECT post_id,seq,parent_seq,indent_px,nick,region,shown,author,likes,text,images,raw_label,timestamp FROM comments WHERE post_id=? ORDER BY seq",(aid,)):
+        known[key(row,row[2])].append(row[1])
+        last=max(last,row[1])
+    def media(blob):
+        if not blob:return {}
+        with zipfile.ZipFile(io.BytesIO(blob)) as z:return {n:z.read(n) for n in z.namelist()}
+    items=media(old[4])
+    incoming=media(post[14])
+    added=[];mapping={None:None}
+    for row in rows:
+        parent=mapping[row[2]]
+        matches=known[key(row,parent)]
+        if matches:
+            mapping[row[1]]=matches.popleft()
+            continue
+        last+=1
+        mapping[row[1]]=last
+        images=json.loads(row[10])
+        for j,im in enumerate(images):
+            data=incoming[im["file"]]
+            if hashlib.sha256(data).hexdigest()!=im["sha256"]:raise Retry("留言图片需重试")
+            name=f"comments/added_{last}_{j}"+Path(im["file"]).suffix
+            require(name not in items,"图片路径冲突")
+            items[name]=data
+            im["file"]=name
+        added.append((aid,last,parent,*row[3:10],js(images),*row[11:]))
+    return added,items
+
 def persist(db, post, rows):
     """One atomic transaction per post. Never rebuild or replace the archive."""
     aid=post[0]
@@ -95,31 +130,21 @@ def persist(db, post, rows):
         db.execute("BEGIN IMMEDIATE")
         old=db.execute("SELECT source,state,comment_count,body,media_zip FROM posts WHERE id=?",(aid,)).fetchone()
         if old:
-            # Only our own recent, previously silent posts may gain a comment
-            # thread. Keep the original body, media and all existing records.
-            if old[:3]!=(SOURCE,"silent",0) or not rows:return False
-            items={}
-            for blob,only_comments in ((old[4],False),(post[14],True)):
-                if blob:
-                    with zipfile.ZipFile(io.BytesIO(blob)) as z:
-                        for k in z.namelist():
-                            if not only_comments or k.startswith("comments/"):
-                                items[k]=z.read(k)
-            for row in rows:
-                for im in json.loads(row[10]):
-                    if im["file"] not in items or hashlib.sha256(items[im["file"]]).hexdigest()!=im["sha256"]:
-                        raise Retry("留言图片关联需重试")
+            if old[0]!=SOURCE or not rows:return False
+            rows,items=merge_thread(db,aid,old,post,rows)
+            if not rows:return False
+            previous_expected=db.execute("SELECT expected FROM posts WHERE id=?",(aid,)).fetchone()[0]
             combined=Pictures()
             combined.items=items
             db.execute("""UPDATE posts SET captured=?,state=?,expected=?,comment_count=?,image_count=?,
                           note=?,media_zip=? WHERE id=?""",
-                       (post[6],post[7],post[8],len(rows),len(items),post[11],combined.pack(),aid))
+                       (post[6],post[7],post[8],old[2]+len(rows),len(items),post[11],combined.pack(),aid))
         else:
             db.execute("""INSERT INTO posts(id,day,clock,title,url,source,captured,state,expected,comment_count,
                           image_count,note,body,extra_text,media_zip) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",post)
         db.executemany("""INSERT INTO comments(post_id,seq,parent_seq,indent_px,nick,region,shown,author,likes,text,
                           images,raw_label,timestamp) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",rows)
-        require(db.execute("SELECT count(*) FROM comments WHERE post_id=?",(aid,)).fetchone()[0]==len(rows),
+        require(db.execute("SELECT count(*) FROM comments WHERE post_id=?",(aid,)).fetchone()[0]==len(rows)+(old[2] if old else 0),
                 "留言条数核对失败")
         info={k:json.loads(v) for k,v in db.execute("SELECT key,value FROM info")}
         def plus(k,n):info[k]=info.get(k,0)+n
@@ -129,16 +154,19 @@ def persist(db, post, rows):
             info["start"]=min(info["start"],post[1])
             plus("images",post[10])
         else:
-            plus("silent",-1)
-            plus("images",sum(k.startswith("comments/") for k in items))
+            plus(old[1],-1)
+            if old[1]=="partial":
+                plus("mismatches",-1)
+                plus("shortfall",-max(0,(previous_expected or 0)-old[2]))
+            plus("images",sum(len(json.loads(r[10])) for r in rows))
         plus(post[7],1)
         plus("comments",len(rows))
-        plus("with_comments",int(bool(rows)))
+        plus("with_comments",int(bool(rows) and not (old and old[2])))
         plus("author",sum(r[7] for r in rows))
         plus("comment_images",sum(len(json.loads(r[10])) for r in rows))
         if post[7]=="partial":
             plus("mismatches",1)
-            plus("shortfall",max(0,post[8]-len(rows)))
+            plus("shortfall",max(0,post[8]-len(rows)-(old[2] if old else 0)))
         info["built"]=now()
         db.executemany("INSERT OR REPLACE INTO info(key,value) VALUES (?,?)",[(k,js(v)) for k,v in info.items()])
     return True
@@ -157,11 +185,13 @@ def archive(db):
 def log(msg):
     print(msg,flush=True)
 
-def collect(db,read,interval=5,progress=log):
+def collect(db,read,interval=5,progress=log,refresh=False):
     known=archive(db)
     latest=next(iter(known.values()))["day"]
     index=nav.index_cards(known,{})
     skip={aid for aid,item in known.items() if not item["retry"]}
+    if refresh:
+        skip.difference_update(a for a,v in known.items() if v["day"]==latest)
     seen=set();visited=set()
     written=failed=0
     page=read("start")
@@ -172,6 +202,7 @@ def collect(db,read,interval=5,progress=log):
     while True:
         if single:
             article=page
+            if refresh:skip.discard(identity(article)[0])
         else:
             # Only consider the new end of the timeline. Previously imported
             # posts without visible comments must not trigger a full rescan.
@@ -233,6 +264,6 @@ def run(path,status=False):
         try:fd=os.open(lock,os.O_RDWR|os.O_CREAT|os.O_EXCL|os.O_TEMPORARY)
         except OSError as exc:raise RuntimeError("已有更新正在运行，或暂时无法锁定任务。") from exc
         try:
-            count,failed=collect(db,nav.Reader(log))
+            count,failed=collect(db,nav.Reader(log),refresh=True)
             return 2 if failed else 0
         finally:os.close(fd)

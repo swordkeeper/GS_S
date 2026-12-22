@@ -132,6 +132,20 @@ class PortableTests(unittest.TestCase):
         self.assertEqual((meta["posts"], meta["comments"]), (26, 50))
         assets.verify(self.db)
 
+    def test_refresh_existing_thread(self):
+        post, rows = sample.prepare_sample(32, dt.date.today())
+        self.assertTrue(increment.persist(self.db, post, rows))
+        new = list(rows[0])
+        new[1],new[2],new[9]=999,None,"新增问题"
+        incoming=[tuple(new)]+rows
+        self.assertTrue(increment.persist(self.db, post, incoming))
+        self.assertFalse(increment.persist(self.db, post, incoming))
+        saved=self.db.execute("SELECT seq,text FROM comments WHERE post_id=? ORDER BY seq",(post[0],)).fetchall()
+        self.assertEqual(len(saved),len(rows)+1)
+        self.assertEqual(saved[-1][1],"新增问题")
+        self.assertEqual(saved[0][0],rows[0][1])
+        assets.verify(self.db)
+
     def test_recent_silent_post_gains_thread_once(self):
         today = dt.date.fromisoformat(wxdata.now()[:10])
         post, empty = sample.prepare_sample(30, today, silent=True)
