@@ -16,7 +16,7 @@ import wxnav as nav
 import wxdata
 import wximages
 from wxdata import ended, identity, key, now, publication, raw_entries, short
-from assets import Pictures, js, require
+from assets import media_writer, Pictures, js, require
 
 SOURCE="微信增量"
 class Retry(Exception):pass
@@ -126,11 +126,13 @@ def merge_thread(db,aid,old,post,rows):
 def persist(db, post, rows):
     """One atomic transaction per post. Never rebuild or replace the archive."""
     aid=post[0]
-    with db:
+    with media_writer(db, aid, post[1]) as save, db:
         db.execute("BEGIN IMMEDIATE")
         old=db.execute("SELECT source,state,comment_count,body,media_zip FROM posts WHERE id=?",(aid,)).fetchone()
         if old:
             if old[0]!=SOURCE or not rows:return False
+            if isinstance(old[4], str):
+                old=(*old[:4],db.execute("SELECT data FROM shard.media WHERE id=?", (aid,)).fetchone()[0])
             rows,items=merge_thread(db,aid,old,post,rows)
             if not rows:return False
             previous_expected=db.execute("SELECT expected FROM posts WHERE id=?",(aid,)).fetchone()[0]
@@ -138,10 +140,10 @@ def persist(db, post, rows):
             combined.items=items
             db.execute("""UPDATE posts SET captured=?,state=?,expected=?,comment_count=?,image_count=?,
                           note=?,media_zip=? WHERE id=?""",
-                       (post[6],post[7],post[8],old[2]+len(rows),len(items),post[11],combined.pack(),aid))
+                       (post[6],post[7],post[8],old[2]+len(rows),len(items),post[11],save(combined.pack()),aid))
         else:
             db.execute("""INSERT INTO posts(id,day,clock,title,url,source,captured,state,expected,comment_count,
-                          image_count,note,body,extra_text,media_zip) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",post)
+                          image_count,note,body,extra_text,media_zip) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",(*post[:14],save(post[14])))
         db.executemany("""INSERT INTO comments(post_id,seq,parent_seq,indent_px,nick,region,shown,author,likes,text,
                           images,raw_label,timestamp) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",rows)
         require(db.execute("SELECT count(*) FROM comments WHERE post_id=?",(aid,)).fetchone()[0]==len(rows)+(old[2] if old else 0),
@@ -172,7 +174,7 @@ def persist(db, post, rows):
     return True
 
 def archive(db):
-    require(db.execute("PRAGMA user_version").fetchone()[0]==1,"不能识别阅读库版本")
+    require(db.execute("PRAGMA user_version").fetchone()[0] in (1,2),"不能识别阅读库版本")
     rows=db.execute("SELECT id,day,title,source,state,comment_count FROM posts ORDER BY day DESC,clock DESC,id DESC")
     known={}
     cutoff=(dt.date.fromisoformat(now()[:10])-dt.timedelta(days=7)).isoformat()

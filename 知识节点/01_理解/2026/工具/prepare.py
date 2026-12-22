@@ -6,6 +6,7 @@ def dump(name,obj):Path(name).write_text(json.dumps(obj,ensure_ascii=False,inden
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[4]/'源码'/'src'))
 import project_settings as cfg
+from assets import read_media
 db=sqlite3.connect(cfg.local("database").as_uri()+"?mode=ro",uri=True)
 db.row_factory=sqlite3.Row
 q=db.execute
@@ -19,7 +20,7 @@ for r in q("select * from posts where day between '2026-01-01' and '2026-12-18' 
   a['c'][10]['a']=0
  D[d]=a
  if r['media_zip']:
-  z=zipfile.ZipFile(io.BytesIO(r['media_zip']))
+  z=zipfile.ZipFile(io.BytesIO(read_media(db,r['id'],r['media_zip'])))
   for i,n in enumerate(sorted(z.namelist())):
    dst=Path('底稿/看图/'+d+'_'+str(i+1)+'.jpg')
    if not dst.exists():

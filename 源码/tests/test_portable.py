@@ -172,5 +172,23 @@ class PortableTests(unittest.TestCase):
         assets.verify(self.db)
 
 
+class ShardedTests(PortableTests):
+    def setUp(self):
+        super().setUp()
+        self.db.execute("PRAGMA user_version=2")
+
+    def test_direct_shard(self):
+        post, rows = sample.prepare_sample(32, dt.date.today())
+        increment.persist(self.db, post, rows)
+        month = self.db.execute("SELECT media_zip FROM posts WHERE id=?", (post[0],)).fetchone()[0]
+        self.assertEqual(month, post[1][:7])
+        self.assertEqual(assets.read_media(self.view, post[0], month), post[14])
+        path = assets.media_path(self.db, month)
+        path.rename(path.with_suffix(".missing"))
+        with self.assertRaises(sqlite3.OperationalError):
+            assets.read_media(self.view, post[0], month)
+        self.assertFalse(path.exists())
+
+
 if __name__ == "__main__":
     unittest.main()

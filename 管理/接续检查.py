@@ -8,15 +8,17 @@ def git(*args):
     return subprocess.check_output(['git',*args],cwd=ROOT).decode().strip()
 def status():
     print('提交',git('rev-parse','--short','HEAD'))
-    for path in (local('database'),local('reader')):
-        key=path.relative_to(ROOT).as_posix()
-        pointer=git('show','HEAD:'+key)
-        if not path.exists(): result='本机缺文件'
-        elif path.stat().st_size<256: result='待下载或文件异常'
+    folder=(local('database').parent/'图片库').relative_to(ROOT).as_posix()
+    files=set(git('-c','core.quotepath=false','ls-tree','-r','--name-only','HEAD','--',folder).splitlines())
+    files.update(p.relative_to(ROOT).as_posix() for p in (ROOT/folder).glob('*.sqlite3'))
+    files.update(p.relative_to(ROOT).as_posix() for p in (local('database'),local('reader')))
+    for key in sorted(files):
+        path=ROOT/key
+        if not path.is_file():result='本机缺文件'
+        elif path.stat().st_size<256:result='文件异常'
         else:
-            with path.open('rb') as f:
-                sha=hashlib.file_digest(f,'sha256').hexdigest()
-            result='与 HEAD 一致' if 'oid sha256:'+sha in pointer else '有本地变动，请勿覆盖'
+            head=git('ls-tree','HEAD','--',key)
+            result='与 HEAD 一致' if head and head.split()[2]==git('hash-object','--',key) else '有本地变动，请勿覆盖'
         print(key,result)
     try:target();print('采集配置已找到')
     except (OSError,ValueError):print('采集配置缺失或无效')

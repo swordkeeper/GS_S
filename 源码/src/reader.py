@@ -62,7 +62,8 @@ def get_post(db,aid):
 def image(db,aid,key):
     row=db.execute("SELECT media_zip FROM posts WHERE id=?",(aid,)).fetchone()
     if not row or not row[0]:return None
-    with zipfile.ZipFile(io.BytesIO(row[0])) as z:
+    from assets import read_media
+    with zipfile.ZipFile(io.BytesIO(read_media(db, aid, row[0]))) as z:
         if key not in z.namelist():return None
         return z.read(key)
 
