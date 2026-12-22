@@ -71,6 +71,17 @@ def run(root):
     assert len(list((dst/'03_核验').glob('*.json')))==5
     assert len(list((dst/'04_进化').glob('*.json')))==1
     assert m.method.version(m.load()) in (dst/'总大脑.md').read_text('utf8')
+    brain=(dst/'总大脑.md').read_text('utf8')
+    concepts=brain.split('## 可迁移的判断')[1].split('## 最后一次披露')[0]
+    examples=brain.split('## 案例、反例与检验方法')[1].split('## 逐日档案')[0]
+    out=io.StringIO()
+    with redirect_stdout(out):m.main(['原则'])
+    for rule in m.load()['rules'].values():
+        assert rule['判断'] in concepts and rule['判断'] in out.getvalue()
+        assert rule['依据'] in examples and rule['反例'] in examples
+    assert '**依据**' not in concepts and '**反例**' not in concepts
+    probe=dict(rule,依据='案例代号甲',反例='案例代号乙')
+    assert m.principle(probe)==m.principle(rule)
     assert '模拟数据' in (dst/'每日档案.html').read_text('utf8')
     assert '开盘附近' in (dst/'黑箱认识论.html').read_text('utf8')
     # The daily list must also show PDFs that have no matching ledger entry yet.

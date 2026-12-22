@@ -192,6 +192,11 @@ def replace(path,buf):
     tmp=path.with_suffix(path.suffix+'.tmp')
     tmp.write_text(buf,encoding='utf8')
     os.replace(tmp,path)
+TRANSFER='先把股票换成它当时的角色，写出条件、可能动作和失效信号。换一批股票再问一次，若判断仍靠原来的名字才成立，就留在案例里。'
+def principle(r):
+    label=' · '.join(r[k] for k in ('编号','维度','状态'))
+    return label,r['标题'],r['判断']
+
 def render(s):
     esc=html.escape
     c=s['current']; ev=s['events'];rules=s['rules']
@@ -209,7 +214,7 @@ nav{display:flex;gap:15px;flex-wrap:wrap;margin:16px 0}p{margin:8px 0;overflow-w
 input{padding:12px;width:100%;border:1px solid #82a79c;background:white;border-radius:8px;font:inherit}
 @media(max-width:600px){main{padding:12px}body{font-size:16px}header{padding:18px}summary small{display:block}}
 </style><main>''',f'<header><small>{sub}</small><h1>{title}</h1>先还原他当时看得见什么，再看他做了什么。每次修改都留下反例。</header>',
-    '<nav><a href="黑箱认识论.html">黑箱认识论 · 图解与练习</a><a href="每日档案.html">每日两版与核验</a><a href="#latest">最后披露</a><a href="#score">预测记录</a><a href="#rules">判断与反例</a><a href="#history">逐日档案</a><a href="01_理解/2026/逐句研究/1221/开盘复盘.html">12/21 图文复盘</a><a href="02_预测/GS_S_20261221.pdf">原预测</a><a href="01_理解/2026/逐篇研究.html">全年原文</a></nav>']
+    '<nav><a href="黑箱认识论.html">黑箱认识论 · 图解与练习</a><a href="每日档案.html">每日两版与核验</a><a href="#rules">可迁移的判断</a><a href="#latest">最后披露</a><a href="#score">预测记录</a><a href="#history">逐日档案</a><a href="01_理解/2026/逐句研究/1221/开盘复盘.html">12/21 图文复盘</a><a href="02_预测/GS_S_20261221.pdf">原预测</a><a href="01_理解/2026/逐篇研究.html">全年原文</a></nav>']
     def section(key,name):
         md.append('## '+name);page.append(f'<h2 id="{key}">{name}</h2>')
     def block(kv):
@@ -219,7 +224,7 @@ input{padding:12px;width:100%;border:1px solid #82a79c;background:white;border-r
             page.append(f'<p><b>{esc(k)}</b>{esc(txt)}</p>')
     section('core','先判断他会怎么做')
     page.append('<article>')
-    block({'目标':'在他披露之前，给出最可能的买卖、持有或不出手，以及改变选择的条件。先看动作和标的，再看时段与理由。股价后来涨跌另算。',
+    block({'知识提炼':TRANSFER,'目标':'在他披露之前，给出最可能的买卖、持有或不出手，以及改变选择的条件。先看动作和标的，再看时段与理由。股价后来涨跌另算。',
            '判断顺序':'先看市场是否还在惩罚昨天追涨的人，再找出哪个方向带动其他股票。先逐只判断手里的仓位，再看新买候选、买不到时的替代和放弃条件。',
            '证据顺序':'本人原话、配图和当时行情优先。研究者解读用于找盲点，用户观察择要参考。意见相同不增加样本，只有核验后提交的修正才改变规则。'})
     md.append('[研究者解读](05_辅助知识/研究者解读.md) · [用户观察](05_辅助知识/用户观察.md) · [逐日核验](每日档案.html)')
@@ -229,6 +234,21 @@ input{padding:12px;width:100%;border:1px solid #82a79c;background:white;border-r
         rule=change['新版规则']
         block({'最近修正':change['日期']+' · '+rule['编号']+' '+rule['标题'],'下一次验证':rule['验证'],'改善证据':change.get('实证进度','待验证')})
     page.append('</article>')
+    section('rules','可迁移的判断')
+    evidence=['## 案例、反例与检验方法（按规则编号查阅）']
+    page.append('<input type="search" id="q" aria-label="筛选判断与案例" placeholder="搜索规则、动作或案例"><div id="cards">')
+    for r in rules.values():
+        label,heading,idea=principle(r)
+        md.extend(['### '+label+'　'+heading,'**判断**　'+idea])
+        evidence.append('### '+r['编号']+' · '+r['维度'])
+        page.append(f'<article><small>{esc(label)}</small><h3>{esc(heading)}</h3><p>{esc(idea)}</p>'
+                    '<details><summary>展开案例、反例与检验方法</summary>')
+        for k in ('依据','反例','验证'):
+            value=show(r[k])
+            evidence.append(f'**{k}**　{value}')
+            page.append(f'<p><b>{k}</b>{esc(value)}</p>')
+        page.append('</details></article>')
+    page.append('</div>')
     section('latest','最后一次披露与待查事项')
     page.append('<article>')
     block({k:c[k] for k in ('信息截止','仓位快照','操作','偏差','待查')})
@@ -243,14 +263,7 @@ input{padding:12px;width:100%;border:1px solid #82a79c;background:white;border-r
         page.append('<article>');block(s['firsts'][d]);page.append('</article>')
     for d in sorted(set(s['plans'])-set(s['reviews'])):
         page.append('<article>');block(s['plans'][d]);page.append('</article>')
-    section('rules','当前判断与反例')
-    page.append('<input type="search" id="q" aria-label="筛选判断" placeholder="按股票、日期、关键词搜索，例如 网安、11/19、加仓"><div id="cards">')
-    for r in rules.values():
-        label=r['编号']+' · '+r['维度']+' · '+r['状态']
-        md.append('### '+label+'　'+r['标题'])
-        page.append(f'<details><summary><small>{esc(label)}</small>{esc(r["标题"])}</summary>')
-        block({k:r[k] for k in ('判断','依据','反例','验证')});page.append('</details>')
-    page.append('</div>')
+    md.extend(evidence)
     section('history','逐日档案 · 最新在前')
     # Keep the handoff compact. The complete ledger remains in JSON and HTML.
     saved=md.copy()
@@ -262,7 +275,7 @@ input{padding:12px;width:100%;border:1px solid #82a79c;background:white;border-r
         page.append('</details>')
         if i>=len(ev)-2:saved=md.copy()
     page.append('''<p>完整证据见预测、核验和进化目录与项目数据库。这里只研究公开行为，不提供跟单建议。</p></main>
-<script>document.querySelector('#q').oninput=function(){const t=this.value.trim().toLowerCase();document.querySelectorAll('#cards details').forEach(d=>{d.hidden=!d.textContent.toLowerCase().includes(t);d.open=!!t&&!d.hidden})}</script></html>''')
+<script>document.querySelector('#q').oninput=function(){const t=this.value.trim().toLowerCase();document.querySelectorAll('#cards article').forEach(card=>{card.hidden=!card.textContent.toLowerCase().includes(t);card.querySelector('details').open=!!t&&!card.hidden})}</script></html>''')
     method.reports(D,s,replace,show)
     replace(D/'总大脑.md','\n\n'.join(saved)+'\n')
     replace(D/'打开知识节点.html','\n'.join(page))
@@ -270,6 +283,10 @@ def main(args):
     cmd=args[0] if args else '状态'
     if cmd=='查帖':lookup(day(args[1]));return
     s=load()
+    if cmd=='原则':
+        print(TRANSFER)
+        for r in s['rules'].values():print(*principle(r),sep='　')
+        return
     if cmd=='草稿':
         t=args[1]; d=args[2]
         x=template(t,d,s,args[3] if len(args)>3 else None)
@@ -278,6 +295,8 @@ def main(args):
         if path.exists():
             path=path.with_name(f'{d}_{t}_{now().strftime("%H%M%S%f")}.json')
         with path.open('x',encoding='utf-8') as f:f.write(dump(x))
+        if t in ('修正','核验','补证'):
+            print(TRANSFER+' 个股和日期放在依据、反例及逐项对照里。',file=sys.stderr)
         print(path);return
     if cmd=='提交':
         path=Path(args[1]).resolve()
@@ -289,7 +308,7 @@ def main(args):
             finally:
                 f.close();lock.unlink()
     elif cmd=='重建':render(s)
-    elif cmd not in ('状态','自检'):raise ValueError('状态 / 自检 / 查帖 日期 / 草稿 类型 日期 [规则编号] / 提交 文件 / 重建')
+    elif cmd not in ('状态','自检'):raise ValueError('状态 / 原则 / 自检 / 查帖 日期 / 草稿 类型 日期 [规则编号] / 提交 文件 / 重建')
     if cmd=='自检':
         require(all(r['编号']==k for k,r in s['rules'].items()),'编号不匹配')
         if local('database').is_file():
