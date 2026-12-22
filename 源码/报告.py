@@ -1,6 +1,7 @@
 """从研究稿生成手机竖版 PDF。依赖 reportlab。参数为项目内 .md 路径。
 语法见 20261222 示例。# 日期 | 期名；## 栏目 | 标题；### 小标题；
 > 重点；! 提醒；~ 小注；| 表格；@ 来源提示；[短名](网址) 页脚链接。
+![图名](相对路径.png) 可插入研究稿旁或项目内的本地分时图。
 """
 import os, re, sys, io
 from pathlib import Path
@@ -8,6 +9,7 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.pdfbase import pdfmetrics as fm
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import HexColor
+from reportlab.lib.utils import ImageReader
 sys.path.insert(0,str(Path(__file__).resolve().parent/'src'))
 from project_settings import ROOT,config,local
 
@@ -67,6 +69,12 @@ def paint(c,section,i,total,date,edition,z,spacing):
     y=94;gap=11*spacing;step=z*1.56*spacing
     notes=[];urls=[];row=0
     for line in section[1:]:
+        if isinstance(line, ImageReader):
+            iw,ih=line.getSize()
+            height=B*ih/iw
+            c.drawImage(line,X,H-y-height,width=B,height=height)
+            y+=height+gap
+            continue
         if line.startswith('@ '):notes.append(line[2:]);continue
         if line.startswith('['):
             urls.extend(re.findall(r'\[([^]]+)\]\((https?://[^ )]+)\)',line));continue
@@ -142,6 +150,13 @@ def render(src):
     available=set(fm.getFont('R').face.charWidths)&set(fm.getFont('B').face.charWidths)
     missing={ch for ch in ''.join(lines) if ord(ch) not in available and not ch.isspace()}
     if missing:raise ValueError('字体缺字 '+str(missing))
+    for page in pages:
+        for idx,line in enumerate(page[1:],1):
+            img=re.fullmatch(r'!\[[^]]*\]\(([^)]+\.png)\)',line,re.I)
+            if img:
+                path=(src.parent/img[1]).resolve()
+                if ROOT not in path.parents:raise ValueError('插图必须位于项目目录内')
+                page[idx]=ImageReader(str(path))
     out=io.BytesIO();c=Canvas(out,pagesize=(W,H),pageCompression=1,invariant=1)
     c.setTitle('GS_S｜'+date+' '+edition);c.setAuthor('GS_S')
     for i,page in enumerate(pages,1):
