@@ -22,15 +22,28 @@ def run(root):
         shutil.copyfile(src/name,dst/name)
     (dst/'03_核验').mkdir()
     for f in (src/'03_核验').glob('00001_*.json'):shutil.copyfile(f,dst/'03_核验'/f.name)
-    pdf=Path('知识节点/02_预测/GS_S_20261221.pdf')
-    (root/pdf).parent.mkdir(parents=True)
-    shutil.copyfile(src.parent/pdf,root/pdf)
+    (dst/'02_预测').mkdir()
     (root/'数据库').mkdir()
     with closing(sqlite3.connect(root/'数据库/GS_S.sqlite3')) as c, c:
         c.executescript("""create table posts(id,day,clock,title,body,url,captured,state,comment_count,image_count);
         create table comments(post_id,seq,parent_seq,author,shown,text,images);""")
     spec=importlib.util.spec_from_file_location('demo',dst/'节点.py')
     m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+    from project_settings import pdf_folder,report_pdf,local
+    first=m.load()['events'][0]
+    original=m.method.original(first)
+    assert not original.exists()
+    m.main(['自检'])
+    original.parent.mkdir(parents=True,exist_ok=True)
+    original.write_bytes(b'changed')
+    rejects(lambda:m.main(['自检']))
+    shutil.copyfile(src.parent/original.relative_to(root),original)
+    m.main(['自检'])
+    for srcname,kind in [('02_预测/20261223_盘前深度推演.md','盘前'),('02_预测/20261223_早盘独立推演.md','早盘'),
+                         ('02_预测/20261223_收盘初判.md','收盘'),('03_核验/20261223_逐句精读与盘前补充.md','核验'),
+                         ('03_核验/午后/2026-12-23.md','核验'),('01_理解/20261223_专题.md','专题')]:
+        assert report_pdf(dst/srcname).parent==pdf_folder(kind)
+    rejects(lambda:report_pdf(dst/'02_预测'/'GS_S_20261221.md'))
     def clock(d,h):m.now=lambda:datetime.fromisoformat(d+'T'+h+':00+08:00')
     def commit(x):
         path=dst/'草稿'/'test.json'
@@ -120,15 +133,22 @@ def run(root):
     assert '模拟数据' in (dst/'每日档案.html').read_text('utf8')
     assert '开盘附近' in (dst/'黑箱认识论.html').read_text('utf8')
     # The daily list must also show PDFs that have no matching ledger entry yet.
-    noon=dst/'02_预测'/'午后'
-    noon.mkdir()
-    (noon/'2026-12-24.pdf').touch()
-    (dst/'02_预测'/'20261223_盘前深度推演.pdf').touch()
+    noon=report_pdf(dst/'02_预测'/'午后'/'2026-12-24.md')
+    assert noon==pdf_folder('午后')/'20261224_午后推演.pdf'
+    noon.parent.mkdir(parents=True,exist_ok=True)
+    noon.touch()
+    report_pdf(dst/'02_预测'/'20261223_盘前深度推演.md').touch()
     h=dst/'打开知识节点.html'
     first=h.read_bytes();m.main(['重建']);assert first==h.read_bytes()
     index=(dst/'每日档案.html').read_text('utf8')
     assert 'PDF · 盘前深度推演' in index and 'PDF · 午后推演' in index
     assert '2026-12-24' in index
+    assert not list(dst.rglob('*.pdf'))
+    from urllib.parse import unquote
+    import re
+    for page in (dst/'每日档案.html',local('pdf_dir')/'报告目录.html'):
+        links=re.findall(r'href="([^"]+\.pdf)"',page.read_text('utf8'))
+        assert len(links)==3 and all((page.parent/unquote(link)).is_file() for link in links)
     HTMLParser().feed(h.read_text(encoding='utf8'))
     with closing(sqlite3.connect(root/'数据库/GS_S.sqlite3')) as c, c:
         c.execute("insert into posts(day) values (?)",(d,))
@@ -139,5 +159,5 @@ def run(root):
 
 if __name__=='__main__':
     with TemporaryDirectory() as tmp,redirect_stdout(io.StringIO()):
-        run(Path(tmp))
-    print('通过：分层计权、旧版兼容、时效复核、两版封存、同一事件一致性、概率误差、隔夜改判、异地恢复、截止时间、重复提交、未知与补证、分项计分、新旧对照、规则变更、重建、源库变动、历史改写检测。')
+        run(Path(tmp).resolve())
+    print('通过：报告分目录、缺少阅读版时读取知识、原件校验、分层计权、旧版兼容、时效复核、两版封存、同一事件一致性、概率误差、隔夜改判、异地恢复、截止时间、重复提交、未知与补证、分项计分、新旧对照、规则变更、重建、源库变动、历史改写检测。')

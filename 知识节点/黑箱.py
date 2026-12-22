@@ -6,7 +6,7 @@ from collections import defaultdict
 
 def archive(t):
     from project_settings import local
-    group='pdf_dir' if t in ('初判','预测') else 'revisions' if t=='修正' else 'reviews'
+    group='predictions' if t in ('初判','预测') else 'revisions' if t=='修正' else 'reviews'
     return local(group)
 
 keys=('初判买入核验','买入核验','初判动作核验','新仓核验','卖出核验','看法核验','理由核验')
@@ -158,13 +158,63 @@ figcaption{font-size:14px;text-align:left;color:#49625d;margin-top:10px}.tag{col
 @media(max-width:550px){body{font-size:16px}main{padding:13px}article,figure,section,header{padding:15px}h2{font-size:21px}nav{gap:12px}}
 @media print{nav{display:none}body{background:white;font-size:11pt}header,small{color:#153640}h2,h3{break-after:avoid}figure,p{break-inside:avoid}main{padding:0}}
 </style><main>'''
+def link_from(folder,path):
+    from os.path import relpath
+    from urllib.parse import quote
+    return quote(Path(relpath(path,folder)).as_posix())
+
+def original(x):
+    from project_settings import pdf_folder
+    return pdf_folder('盘前')/Path(x['原件']).name
+
+def original_link(folder,x):
+    file=original(x)
+    return f'<a href="{link_from(folder,file)}">原预测</a>' if file.is_file() else ''
+
+def report_index(D,s,write):
+    """Group reader files independently of the knowledge records."""
+    from project_settings import pdf_dir,config,pdf_folder
+    root=pdf_dir()
+    root.mkdir(parents=True,exist_ok=True)
+    entries=defaultdict(list)
+    listing=[markup('GS_S · 阅读报告'),'<header><small>GS_S　/　PDF</small><h1>阅读报告</h1>按研究日期排列，点击标题打开 PDF。</header>']
+    first=s['events'][0]
+    sealed=original(first)
+    for kind in config()['pdf_folders']:
+        folder=pdf_folder(kind)
+        for file in sorted(folder.glob('*.pdf')):
+            if file==sealed:
+                key,title=first['日期'],'盘前原版'
+            elif match:=re.fullmatch(r'(\d{4})(\d{2})(\d{2})_(.+)',file.stem):
+                y,m,d,title=match.groups()
+                key=f'{y}-{m}-{d}'
+            elif re.fullmatch(r'\d{4}-\d{2}-\d{2}',file.stem):
+                key,title=file.stem,folder.name
+            else:
+                key,title='',file.stem
+            entries[key].append((file,html.escape(title)))
+    editions=defaultdict(list)
+    for day,items in sorted(entries.items(),reverse=True):
+        listing.append('<section><h2>'+ (day or '其他报告')+'</h2>')
+        for file,title in items:
+            listing.append(f'<p><b>{html.escape(file.parent.name)}</b>　<a href="{link_from(root,file)}">{title}</a></p>')
+            if day:
+                editions[day].append(f'<a href="{link_from(D,file)}">PDF · {title}</a>')
+        listing.append('</section>')
+    if not entries:listing.append('<p>尚无阅读报告。</p>')
+    write(root/'报告目录.html','\n'.join(listing)+'</main></html>')
+    return editions
+
 def reading(D,write):
     src=D/'黑箱认识论.md'
     if not src.exists():return
     lines=src.read_text(encoding='utf8').splitlines()
-    book='依据/第五章_黑箱认识论.pdf'
+    from project_settings import local
+    source=local('method_source')
+    book=link_from(D,source)
+    chapter=f'<a href="{book}">第五章原页</a>' if source.is_file() else ''
     out=[markup('GS_S · 黑箱认识论'),'<header><small>GS_S　 /　 研究方法　 02</small><h1>'+lines[0][2:]+'</h1>'+lines[1]+'</header>',
-        '<nav><a href="打开知识节点.html">知识节点</a><a href="'+book+'">第五章原页</a><a href="#s5.2">反馈图</a><a href="#exercise">网安练习</a><a href="每日档案.html">检验记录</a></nav>']
+        '<nav><a href="打开知识节点.html">知识节点</a>'+chapter+'<a href="#s5.2">反馈图</a><a href="#exercise">网安练习</a><a href="每日档案.html">检验记录</a></nav>']
     pages=[2,10,12,15,20,24,27,33]
     for line in lines[2:]:
         if not line:continue
@@ -182,7 +232,7 @@ def reading(D,write):
                     <div>可以判断<br><b>修订 B → 下次再验证</b></div><div class="out">证据不足<br><b>回到 D → 补观察</b></div></div>
                     <figcaption>据图 5.3 改绘。A 只取能观察到的部分。右下角是针对披露不完整加的检查，修正只作用于之后的版本。</figcaption></figure>''')
                 figs={1:'图 5.1',2:'图 5.3',7:'图 5.4 与 5.5'}
-                out.append(f'<a href="{book}#page={num}">对照原书 · {figs.get(i,"第 5."+str(i)+" 节")}</a>'+('　<a href="'+book+'#page=8">图 5.2</a>' if i==1 else ''))
+                if source.is_file():out.append(f'<a href="{book}#page={num}">对照原书 · {figs.get(i,"第 5."+str(i)+" 节")}</a>'+('　<a href="'+book+'#page=8">图 5.2</a>' if i==1 else ''))
             elif line.startswith('### 再揭示'):out.append('<details><summary>先想好自己的答案，再展开披露与分时</summary>')
             else:
                 if line.startswith('### 下一次'):out.append('</details>')
@@ -203,21 +253,8 @@ def reports(D,s,write,show):
     for i,x in enumerate(s['events'],1):
         days[x['日期']].append((i,x))
     labels={'预测':'盘前定稿','初判':'收盘初判','起点':'原始复盘 · 不计入前瞻'}
-    # Index dated PDF editions without changing the sealed events or their scores.
-    from urllib.parse import quote
-    editions=defaultdict(list)
-    for folder in (archive('预测'),archive('核验')):
-        for path in sorted(folder.glob('*.pdf'))+sorted((folder/'午后').glob('*.pdf')):
-            entry=re.fullmatch(r'(\d{4})(\d{2})(\d{2})_(.+)',path.stem)
-            if entry:
-                y,m,day,title=entry.groups()
-                key=f'{y}-{m}-{day}'
-            elif path.parent.name=='午后' and re.fullmatch(r'\d{4}-\d{2}-\d{2}',path.stem):
-                key,title=path.stem,'午后推演'
-            else:continue
-            days.setdefault(key,[])
-            href=quote(path.relative_to(D).as_posix())
-            editions[key].append(f'<a href="{href}">PDF · {esc(title)}</a>')
+    editions=report_index(D,s,write)
+    for key in editions:days.setdefault(key,[])
     for d,items in sorted(days.items(),reverse=True):
         links=list(editions[d])
         for i,x in items:
@@ -233,7 +270,7 @@ def reports(D,s,write,show):
                 for stage,group,k in [('收盘',s['firsts'],'初判买入核验'),('盘前',s['plans'],'买入核验')]:
                     if d in group:
                         body.append(f'<aside>{stage}买入单选　{esc(group[d]["买入单选"])} → {esc(x[k])}</aside>')
-            if t=='起点':body.append('<nav><a href="../02_预测/GS_S_20261221.pdf">原预测</a><a href="../01_理解/2026/逐句研究/1221/开盘复盘.html">截图与分钟证据</a></nav>')
+            if t=='起点':body.append('<nav>'+original_link(directory,x)+'<a href="../01_理解/2026/逐句研究/1221/开盘复盘.html">截图与分钟证据</a></nav>')
             body.append('<article>')
             for key,value in x.items():
                 if key in ('日期','类型','原件摘要','原件'):continue

@@ -75,7 +75,7 @@ def validate(x,s,stamp,*,archived=False):
     require(filled(x),'有空白字段。不能确认的事实明确写未知。')
     if t=='起点':
         require(not s['events'] and d=='2026-12-21','起点只允许一次')
-        require(digest((local('pdf_dir')/Path(x['原件']).name).read_bytes())==x['原件摘要'],'封存 PDF 与原始摘要不符')
+        # The historical receipt stays immutable. Verify its PDF separately during 自检.
         return
     require(s['events'] and t in ORDERS,'非法记录类型')
     code=x.get('新版规则',{}).get('编号')
@@ -225,7 +225,7 @@ nav{display:flex;gap:15px;flex-wrap:wrap;margin:16px 0}p{margin:8px 0;overflow-w
 input{padding:12px;width:100%;border:1px solid #82a79c;background:white;border-radius:8px;font:inherit}
 @media(max-width:600px){main{padding:12px}body{font-size:16px}header{padding:18px}summary small{display:block}}
 </style><main>''',f'<header><small>{sub}</small><h1>{title}</h1>先还原他当时看得见什么，再看他做了什么。每次修改都留下反例。</header>',
-    '<nav><a href="黑箱认识论.html">黑箱认识论 · 图解与练习</a><a href="每日档案.html">每日两版与核验</a><a href="#rules">可迁移的判断</a><a href="#latest">最后披露</a><a href="#score">预测记录</a><a href="#history">逐日档案</a><a href="01_理解/2026/逐句研究/1221/开盘复盘.html">12/21 图文复盘</a><a href="02_预测/GS_S_20261221.pdf">原预测</a><a href="01_理解/2026/逐篇研究.html">全年原文</a></nav>']
+    '<nav><a href="黑箱认识论.html">黑箱认识论 · 图解与练习</a><a href="每日档案.html">每日两版与核验</a><a href="#rules">可迁移的判断</a><a href="#latest">最后披露</a><a href="#score">预测记录</a><a href="#history">逐日档案</a><a href="01_理解/2026/逐句研究/1221/开盘复盘.html">12/21 图文复盘</a>'+method.original_link(D,ev[0])+'<a href="'+method.link_from(D,local('pdf_dir')/'报告目录.html')+'">阅读报告</a><a href="01_理解/2026/逐篇研究.html">全年原文</a></nav>']
     def section(key,name):
         md.append('## '+name);page.append(f'<h2 id="{key}">{name}</h2>')
     def block(kv):
@@ -332,11 +332,16 @@ def main(args):
     elif cmd not in ('状态','自检'):raise ValueError('状态 / 原则 / 自检 / 计权 文件 / 查帖 日期 / 草稿 类型 日期 [规则编号] / 提交 文件 / 重建')
     if cmd=='自检':
         require(all(r['编号']==k for k,r in s['rules'].items()),'编号不匹配')
+        first=s['events'][0]
+        original=method.original(first)
+        if original.is_file():
+            require(digest(original.read_bytes())==first['原件摘要'],'封存 PDF 与原始摘要不符')
+        else:print('未找到原始封存 PDF，未核对原件摘要。知识记录仍可读取。')
         if local('database').is_file():
             with closing(db()) as c:
                 require(c.execute('pragma quick_check').fetchone()[0]=='ok','源库校验失败')
                 print('源库文章',c.execute('select count(*) from posts').fetchone()[0])
-        print('记录连续，封存预测摘要一致。尾部摘要',s['head'])
+        print('知识记录连续。尾部摘要',s['head'])
     print('规则',len(s['rules']),'记录',len(s['events']))
     print(*stats(s),sep='\n')
     if not local('database').is_file():print('知识档案模式：未发现本机文章库，未校验原帖或检查新增。')

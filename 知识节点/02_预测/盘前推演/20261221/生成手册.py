@@ -12,7 +12,7 @@ sys.path.insert(0,str(project/'源码'/'src'))
 import project_settings as cfg
 research=cfg.local('research')
 data=research/'逐句研究'/'1218'
-output=cfg.local('pdf_dir')
+output=cfg.pdf_folder('盘前')
 output.mkdir(exist_ok=True,parents=True)
 load=lambda file:json.loads(file.read_text('utf8'))
 posts=load(research/'底稿'/'posts.json')
@@ -248,5 +248,5 @@ with sync_playwright() as pw:
     print('正文大小 / 行高 / 页脚留白 / 页宽',layout)
     if any(wh<0 or wide>610 for _,_,wh,wide in layout):raise ValueError('检查溢出')
     file.write_text('<!doctype html>'+p.content().split('<!DOCTYPE html>')[-1],encoding='utf8')
-    p.pdf(path=str(output/'GS_S_20261221.pdf'),prefer_css_page_size=True,print_background=True)
+    p.pdf(path=str(output/'20261221_盘前推演重建版.pdf'),prefer_css_page_size=True,print_background=True)
     b.close()

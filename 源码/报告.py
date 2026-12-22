@@ -11,7 +11,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import HexColor
 from reportlab.lib.utils import ImageReader
 sys.path.insert(0,str(Path(__file__).resolve().parent/'src'))
-from project_settings import ROOT,config,local
+from project_settings import ROOT,config,local,report_pdf
 
 W,H,X=458,822,26
 B=W-2*X
@@ -166,11 +166,13 @@ def render(src):
         print(i,z,page[0])
         paint(c,page,i,len(pages),date,edition,z,t);c.showPage()
     c.save()
-    dest=src.with_suffix('.pdf')
+    dest=report_pdf(src)
+    dest.parent.mkdir(exist_ok=True,parents=True)
     # A failed render must leave the previous PDF intact.
     import tempfile
     with tempfile.NamedTemporaryFile(dir=dest.parent,delete=False,suffix='.part') as tmp:
         tmp.write(out.getvalue())
     try:Path(tmp.name).replace(dest)
     finally:Path(tmp.name).unlink(missing_ok=True)
-if __name__=='__main__':render(Path(sys.argv[1]))
+    return dest
+if __name__=='__main__':print(render(Path(sys.argv[1])))

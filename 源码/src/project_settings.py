@@ -26,6 +26,44 @@ def local(key):
     if not raw or path.anchor or '..' in path.parts:
         raise ValueError('请在 config.json 中使用项目内相对路径：'+key)
     return ROOT/path
+def pdf_dir():
+    """Reader deliverables never share a directory with the research ledger."""
+    out=local('pdf_dir').resolve()
+    brain=local('knowledge').resolve()
+    if ROOT not in out.parents or out==brain or brain in out.parents or out in brain.parents:
+        raise ValueError('pdf_dir 应位于项目内，并与知识目录分开')
+    return out
+
+def pdf_folder(kind):
+    name=config()['pdf_folders'][kind]
+    out=pdf_dir()
+    path=(out/name).resolve()
+    if Path(name).name!=name or path.parent!=out:
+        raise ValueError('pdf_folders 只能填写输出目录下的分类名')
+    return path
+
+def report_pdf(src):
+    """Route the PDF by research purpose without moving or modifying its source."""
+    src=Path(src).resolve()
+    title=src.stem
+    if local('reviews').resolve() in src.parents or any(s in title for s in ('核验','复盘','补证')):
+        kind='核验'
+    elif '午后' in src.relative_to(ROOT).parts or '午后' in title or '午间' in title:
+        kind='午后'
+    elif '收盘' in title or '初判' in title:
+        kind='收盘'
+    elif any(s in title for s in ('早盘','盘中','开盘')):
+        kind='早盘'
+    elif '盘前' in title or '隔夜' in title or local('predictions').resolve() in src.parents:
+        kind='盘前'
+    else:
+        kind='专题'
+    if kind=='午后' and re.fullmatch(r'\d{4}-\d{2}-\d{2}',title):
+        title=title.replace('-','')+'_午后推演'
+    if title.casefold()=='gs_s_20261221':
+        raise ValueError('原始封存报告不可覆盖，另用带日期的文件名')
+    return pdf_folder(kind)/(title+'.pdf')
+
 def browser():
     if config().get('browser'):return str(local('browser'))
     for exe in ('chrome','msedge','chromium','google-chrome'):
