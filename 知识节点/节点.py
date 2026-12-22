@@ -70,7 +70,7 @@ def filled(x):
     if isinstance(x,dict):return all(filled(v) for v in x.values())
     if isinstance(x,list):return all(filled(v) for v in x)
     return False
-def validate(x,s,stamp):
+def validate(x,s,stamp,*,archived=False):
     d=day(x['日期']); t=x['类型']
     require(filled(x),'有空白字段。不能确认的事实明确写未知。')
     if t=='起点':
@@ -79,7 +79,18 @@ def validate(x,s,stamp):
         return
     require(s['events'] and t in ORDERS,'非法记录类型')
     code=x.get('新版规则',{}).get('编号')
-    require(set(x)==set(template(t,d,s,code)),'字段不匹配，请用草稿生成')
+    expected=template(t,d,s,code)
+    if archived and '时效对照' not in x:
+        expected.pop('时效对照',None)  # 只兼容启用分层前已经封存的预测
+    require(set(x)==set(expected),'字段不匹配，请用草稿生成')
+    if '时效对照' in expected:
+        z=x['时效对照']
+        method.score(z)
+        require(archived or z['版本']==method.PROFILE,'新预测请用当前权重版本')
+        base_day=day(z['基准交易日'])
+        require(base_day<=x['资料截止'][:10] and base_day<d,'收盘和盘前以目标日前已收盘的最近交易日为准，不能晚于资料截止')
+    if '时效复核' in expected:
+        require(isinstance(x['时效复核'],str) and x['时效复核'].strip(),'写清权重影响或核验缺口')
     method.check(x,s,stamp,require)
     if t in ('初判','预测'):
         require(d not in s['plans'] and d not in s['reviews'],'已有预测或已知结果，不能重写')
@@ -117,7 +128,7 @@ def apply(s,envelope):
     require(envelope['前序']==s['head'],'前序不匹配，检查是否缺少记录或改写过历史')
     check=digest(encode({k:v for k,v in envelope.items() if k!='摘要'}))
     require(check==envelope['摘要'],'历史内容发生变化')
-    validate(x,s,datetime.fromisoformat(envelope['北京时间']).astimezone(TZ))
+    validate(x,s,datetime.fromisoformat(envelope['北京时间']).astimezone(TZ),archived=True)
     s['events'].append(x);s['head']=check
     if t=='预测':s['plans'][d]=x
     if t=='修正':s['rules'][x['新版规则']['编号']]=x['新版规则']
@@ -220,11 +231,12 @@ input{padding:12px;width:100%;border:1px solid #82a79c;background:white;border-r
     def block(kv):
         for k,v in kv.items():
             txt=show(v)
+            if k=='时效对照':txt=method.score_text(v)+' '+txt
             md.append(f'**{k}**　{txt}')
             page.append(f'<p><b>{esc(k)}</b>{esc(txt)}</p>')
     section('core','先判断他会怎么做')
     page.append('<article>')
-    block({'知识提炼':TRANSFER,'目标':'在他披露之前，给出最可能的买卖、持有或不出手，以及改变选择的条件。先看动作和标的，再看时段与理由。股价后来涨跌另算。',
+    block({'知识提炼':TRANSFER,'时效权重':method.weight_note(),'目标':'在他披露之前，给出最可能的买卖、持有或不出手，以及改变选择的条件。先看动作和标的，再看时段与理由。股价后来涨跌另算。',
            '判断顺序':'先看市场是否还在惩罚昨天追涨的人，再找出哪个方向带动其他股票。先逐只判断手里的仓位，再看新买候选、买不到时的替代和放弃条件。',
            '证据顺序':'本人原话、配图和当时行情优先。研究者解读用于找盲点，用户观察择要参考。意见相同不增加样本，只有核验后提交的修正才改变规则。'})
     md.append('[研究者解读](05_辅助知识/研究者解读.md) · [用户观察](05_辅助知识/用户观察.md) · [逐日核验](每日档案.html)')
@@ -285,7 +297,14 @@ def main(args):
     s=load()
     if cmd=='原则':
         print(TRANSFER)
+        print(method.weight_note())
         for r in s['rules'].values():print(*principle(r),sep='　')
+        return
+    if cmd=='计权':
+        z=read(Path(args[1]))
+        item=z.get('内容',z)
+        require('时效对照' in item,'该记录没有分层证据，旧预测不补算')
+        print(method.score_text(item['时效对照']))
         return
     if cmd=='草稿':
         t=args[1]; d=args[2]
@@ -295,6 +314,8 @@ def main(args):
         if path.exists():
             path=path.with_name(f'{d}_{t}_{now().strftime("%H%M%S%f")}.json')
         with path.open('x',encoding='utf-8') as f:f.write(dump(x))
+        if '时效对照' in x or '时效复核' in x:
+            print(method.weight_note(),file=sys.stderr)
         if t in ('修正','核验','补证'):
             print(TRANSFER+' 个股和日期放在依据、反例及逐项对照里。',file=sys.stderr)
         print(path);return
@@ -308,7 +329,7 @@ def main(args):
             finally:
                 f.close();lock.unlink()
     elif cmd=='重建':render(s)
-    elif cmd not in ('状态','自检'):raise ValueError('状态 / 原则 / 自检 / 查帖 日期 / 草稿 类型 日期 [规则编号] / 提交 文件 / 重建')
+    elif cmd not in ('状态','自检'):raise ValueError('状态 / 原则 / 自检 / 计权 文件 / 查帖 日期 / 草稿 类型 日期 [规则编号] / 提交 文件 / 重建')
     if cmd=='自检':
         require(all(r['编号']==k for k,r in s['rules'].items()),'编号不匹配')
         if local('database').is_file():

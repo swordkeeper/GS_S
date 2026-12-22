@@ -14,13 +14,53 @@ def version(s):
     data=json.dumps(s['rules'],sort_keys=True,ensure_ascii=False).encode()
     return 'M'+str(1+len(s['edits']))+' · '+hashlib.sha256(data).hexdigest()[:8]
 
+# 证据权重与行为规则版本分开。调整时新增版本，旧档仍用当时的比例。
+PROFILES={'W1':{'近1至3日':50,'第4至10日':25,'第11至30日':15,'第31日起':10}}
+PROFILE='W1'
+def weight_note():
+    parts='，'.join(f'{label} {weight}%' for label,weight in PROFILES[PROFILE].items())
+    return (f'{PROFILE} 按交易日分配判断依据。{parts}。'
+            '先看是否符合他的模式，再用近期本人操作、热点和资金给买卖选择排序。'
+            '越远越抽象，第31日起只用可迁移的逻辑，旧票名和旧价位不加分。缺证的分数单列，比例不代表胜率。')
+
+def comparison():
+    return {'版本':PROFILE,'基准交易日':'','甲':'','乙':'',
+            '分层':{k:{'倾向':'','理由':''} for k in PROFILES[PROFILE]},'取舍与反证':''}
+
+def score(z):
+    """只计算已判断的证据分配，不替研究者判读帖子或行情。"""
+    def valid(ok,msg):
+        if not ok:raise ValueError('时效对照：'+msg)
+    valid(isinstance(z,dict) and set(z)==set(comparison()),'请使用草稿中的字段')
+    valid(all(isinstance(z[k],str) and z[k].strip() for k in ('版本','基准交易日','甲','乙')),'请填版本、基准日和两个选项')
+    valid(isinstance(z['取舍与反证'],str),'取舍与反证须用文字填写')
+    valid(z['甲'].strip()!=z['乙'].strip(),'两个选项应有区别')
+    weights=PROFILES.get(z['版本'])
+    valid(weights and sum(weights.values())==100,'无法识别的权重版本')
+    valid(isinstance(z['分层'],dict) and z['分层'].keys()==weights.keys(),'交易日分层不完整')
+    totals=dict.fromkeys(('甲','乙','中性','缺证'),0)
+    for label,weight in weights.items():
+        row=z['分层'][label]
+        valid(isinstance(row,dict) and set(row)=={'倾向','理由'},label+'须写倾向和理由')
+        vote=row['倾向']
+        valid(isinstance(vote,str) and vote in totals,label+'倾向只能是甲、乙、中性或缺证')
+        valid(isinstance(row['理由'],str) and row['理由'].strip(),label+'须交代理由或缺口')
+        totals[vote]+=weight
+    return totals
+
+def score_text(z):
+    return z['版本']+'　'+'，'.join(k+str(v)+'分' for k,v in score(z).items())+'。分值仅比较证据，不能当作概率。'
+
 def extend(x,s):
     t=x['类型'];d=x['日期']
     if t in ('初判','预测'):
+        x['时效对照']=comparison()
         x.update(盘面判断='',买入单选='',买入把握百分数='',卖出单选='',逐仓计划='',理由预期='',可推翻的证据='',来源与可知时间='')
         if t=='预测':
             x.update(隔夜变化='',与初判差异='')
     elif t in ('核验','补证'):
+        if any('时效对照' in s[k].get(d,{}) for k in ('firsts','plans')):
+            x['时效复核']=''
         x.update(逐项对照='',判定限制='',最早偏差='',竞争解释='',本次学到='',模型处置='',下次区分条件='')
         x.update({k:('未知' if d in (s['firsts'] if k.startswith('初判') else s['plans']) else '无预测') for k in keys})
     elif t=='修正':
@@ -197,7 +237,15 @@ def reports(D,s,write,show):
             body.append('<article>')
             for key,value in x.items():
                 if key in ('日期','类型','原件摘要','原件'):continue
-                if key=='条件预案':
+                if key=='时效对照':
+                    body.append('<h2>近期证据怎样改变选择？</h2><aside>'+esc(score_text(value))+'</aside>')
+                    for k,v in value.items():
+                        if k=='分层':
+                            for label,weight in PROFILES[value['版本']].items():
+                                row=v[label]
+                                body.append(f'<p><b>{label} · {weight}%　{row["倾向"]}</b>　{esc(row["理由"])}</p>')
+                        else:body.append('<p><b>'+esc(k)+'</b>　'+esc(v)+'</p>')
+                elif key=='条件预案':
                     body.append('<h2>什么情况下会改变计划？</h2>')
                     for j,row in enumerate(value,1):
                         body.append(f'<section><b>场景 {j}</b>')
