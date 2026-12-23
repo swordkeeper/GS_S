@@ -59,6 +59,24 @@ class Suite(unittest.TestCase):
         finally:
             http.close()
 
+    def test_jygs_manual_only(self):
+        with patch("jygs.subprocess.run") as run:
+            for path in ("/jygs", "/jygs.css", "/jygs.js", "/api/jygs"):
+                self.assertEqual(self.request(path)[0], 200)
+            valid = {"date": "2026-12-22"}
+            self.assertEqual(self.request("/api/jygs", valid, self.lib.url)[0], 403)
+            for value in ("2026-12-20", "2026-12-24", "2026-02-30", "../config.json", None):
+                self.assertEqual(self.request("/api/jygs", {"date":value})[0], 400)
+            self.assertEqual(self.request("/api/jygs", dict(valid, save=True))[0], 400)
+            run.assert_not_called()
+            run.return_value = SimpleNamespace(returncode=0, stdout=json.dumps(valid))
+            with patch("jygs.Path.is_file", return_value=True):
+                for _ in range(2):
+                    self.assertEqual(self.request("/api/jygs", valid)[0], 200)
+            self.assertEqual(run.call_count, 2)
+            self.assertEqual(run.call_args.args[0][1:], ["query.js", valid["date"]])
+        self.assertEqual(self.runs.history(), [])
+
     def test_read_only(self):
         for url in ("/", "/api/overview", "/api/runs"):
             self.assertEqual(self.request(url)[0], 200)

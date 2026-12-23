@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>韭研公社 · GS_S</title>
+<link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/jygs.css"><script defer src="/jygs.js"></script>
+</head>
+<body>
+<header><div class="wrap bar"><a href="/" class="brand"><img src="/logo.svg" width="32" alt="">GS_S</a>
+<span>／</span> 额外数据源<a class="back" href="/">← 返回工作台</a></div></header>
+<main class="wrap">
+<section class="head"><div><h1>韭研公社<span>异动</span></h1><p>按交易日查看题材、个股表现与异动原因</p></div>
+<div class="actions"><input type="date" id="date" aria-label="交易日期" required><button id="go" disabled>查询异动</button></div></section>
+<section id="blank" role="status">
+<svg viewBox="0 0 236 116" width="222" fill="none" aria-hidden="true">
+<defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#8ddfc4" stop-opacity=".6"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+<circle cx="117" cy="58" r="52" fill="#eef8f4"/>
+<path stroke="#c7e2db" stroke-dasharray="3 5" d="M24 38H212M24 61H212M24 84H212M70 15V98M117 15V98M164 15V98"/>
+<path fill="url(#fill)" d="M15 87L54 65L75 73L110 38L138 56L178 24L218 41V105H15Z"/>
+<path stroke="#138571" stroke-width="2.5" stroke-linejoin="round" d="M15 87L54 65L75 73L110 38L138 56L178 24L218 41"/>
+<circle cx="178" cy="24" r="6" fill="white" stroke="#138571" stroke-width="3"/>
+<circle cx="109" cy="54" r="29" stroke="#134748" stroke-width="5"/><path d="M130 75L154 99" stroke="#134748" stroke-width="8" stroke-linecap="round"/>
+</svg>
+<h2 id="title">选择日期，查看当天异动</h2><p id="hint">点击查询后，请在弹出的韭研公社窗口中登录。</p>
+</section>
+<section id="results" hidden>
+<div class="summary"><h2 id="stats"></h2><button id="clear">清空结果</button></div>
+<div class="layout"><aside><h3>题材分布</h3><div id="themes"></div></aside>
+<article><div class="filters"><input id="search" type="search" placeholder="搜索名称、代码或解析" aria-label="搜索名称、代码或解析">
+<label><input type="checkbox" id="st"> 隐藏 ST 和退市股</label><span id="count"></span></div>
+<p id="reason" hidden></p><div id="rows"></div></article></div>
+</section>
+<footer>北京时间 · 查询结果仅在本页显示，刷新或离开后清空。</footer>
+</main></body></html>

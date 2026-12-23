@@ -1,0 +1,12 @@
+{
+  "name": "gs-s-jygs",
+  "version": "1.1.0",
+  "description": "GS_S 手动查询韭研公社异动",
+  "dependencies": {
+    "playwright": "^1.65.1"
+  },
+  "private": true,
+  "scripts": {
+    "test": "node --test test.js"
+  }
+}

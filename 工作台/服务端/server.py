@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.request import urlopen
 
 import jobs
+import jygs
 from jobs import Runs, Busy, KEYS, cli, definitions, daily_states
 from library import WEB, ReadingServer, Index, settings
 
@@ -40,6 +41,9 @@ class Control(BaseHTTPRequestHandler):
         s = self.server
         if not self.valid_host():
             return self.reply({}, 403)
+        if self.path in jygs.PAGES:
+            name, kind = jygs.PAGES[self.path]
+            return self.reply((jygs.ROOT / name).read_bytes(), kind=kind)
         if self.path in STATIC:
             name, kind = STATIC[self.path]
             return self.reply((WEB / name).read_bytes(), kind=kind)
@@ -48,6 +52,8 @@ class Control(BaseHTTPRequestHandler):
         if self.headers.get("Sec-Fetch-Site", "same-origin") != "same-origin":
             return self.reply({}, 403)
         try:
+            if self.path == "/api/jygs":
+                return self.reply(dict(token=s.token, today=jobs.now()[:10]))
             if self.path == "/api/overview":
                 data = s.indexer.overview()
                 try:
@@ -73,13 +79,16 @@ class Control(BaseHTTPRequestHandler):
         if (not self.valid_host() or self.headers.get("Origin") != s.origin or
                 self.headers.get("X-GS-Token") != s.token or self.headers.get("Content-Type") != "application/json"):
             return self.reply({"error":"来源无效或服务已重启，请刷新页面。"}, 403)
-        if self.path != "/api/runs":
+        if self.path not in ("/api/runs", "/api/jygs"):
             return self.reply({}, 404)
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if not 0 < length < 256:
                 raise ValueError()
             data = json.loads(self.rfile.read(length))
+            if self.path == "/api/jygs":
+                result, status = jygs.query(data)
+                return self.reply(result, status)
             if not isinstance(data,dict) or set(data) != {"task", "id"} or data["task"] not in KEYS or not isinstance(data["id"], str):
                 raise ValueError()
             s.runs.start(data["task"], data["id"])

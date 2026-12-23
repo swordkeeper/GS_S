@@ -17,3 +17,5 @@ __pycache__/
 !/数据库/GS_S.sqlite3
 !/展示/打开阅读.exe
 !/数据库/图片库/*.sqlite3
+
+/其他程序/韭研公社/node_modules/

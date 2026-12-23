@@ -175,3 +175,5 @@ footer{margin:32px 0 15px;padding-top:14px;border-top:1px solid var(--line)}
  .hero{padding:14px 18px}.hero h1{font-size:22px;margin:4px 0 10px}
  .reader{margin-top:12px}
 }
+
+.jygsLink{font-size:13px;white-space:nowrap}.jygsLink:hover{text-decoration:underline}
