@@ -41,6 +41,7 @@ function createClient(ctx, page) {
       headers: { 'Content-Type': 'application/json', platform: '3', timestamp: s.timestamp, token: s.token },
       data: body || {},
     });
+    if (r.status() === 401) throw Object.assign(Error('需要登录'), {code:'JYGS_NO_LOGIN'});
     let j;
     try { j = await r.json(); } catch (e) {
       throw new Error('韭研接口返回非 JSON：' + r.status());

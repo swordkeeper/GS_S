@@ -2,7 +2,52 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { fetchDay, launchBrowser } = require('./lib/jygs');
-const { waitForLogin } = require('./query');
+const { waitForLogin, query } = require('./query');
+
+test('Windows 加密会话可跨日期复用，过期后才重新登录', async t => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const session = require('./lib/session');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'gs-jygs-'));
+  t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
+  const file = path.join(dir, 'session.bin');
+  const store = {load: () => session.load(file), save: cookies => session.save(cookies, file)};
+  const modes = [], dates = [];
+  const launch = async ({headless}) => {
+    modes.push(headless);
+    const browser = await launchBrowser();
+    const ctx = await browser.newContext();
+    await ctx.route('**/*', route => route.fulfill({contentType:'text/html',
+      body:'<body>模拟网站<script>window.$nuxt={$store:{state:{}}};window.nR4xKp7mQa=()=>{}</script></body>'}));
+    if (!headless) {
+      await ctx.addCookies(['.jiuyangongshe.com','example.org'].map(domain => ({
+        domain, name:'SESSION', value:'test-session-value', path:'/'
+      })));
+      ctx.once('page', p => p.locator('#gs-confirm-login').click({timeout:4000}).catch(() => {}));
+    } else {
+      const add = ctx.addCookies.bind(ctx);
+      ctx.addCookies = async cookies => {
+        assert.deepEqual(cookies.map(c => c.domain), ['.jiuyangongshe.com']);
+        await add(cookies);
+      };
+    }
+    return { newContext: async () => ctx, close: () => browser.close() };
+  };
+  const read = async (_, date) => {
+    dates.push(date);
+    if (dates.length === 3) throw Object.assign(Error(), {code:'JYGS_NO_LOGIN'});
+    return {date, stocks:[{name:'模拟数据'}]};
+  };
+  for (const date of ['2026-01-05','2026-01-06','2026-01-07']) {
+    const data = await query(date, store, launch, read);
+    assert.equal(data.date, date);
+    assert.equal(data.sessionWarning, undefined);
+    assert.equal(fs.readFileSync(file).includes('test-session-value'), false);
+  }
+  assert.deepEqual(modes, [false,true,true,false]);
+  assert.deepEqual(dates, ['2026-01-05','2026-01-06','2026-01-07','2026-01-07']);
+  assert.deepEqual(fs.readdirSync(dir), ['session.bin']);
+});
 
 test('登录标识未变化时，手动确认可以重试并取回原日期', async t => {
   const browser = await launchBrowser();

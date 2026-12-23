@@ -1,24 +1,57 @@
 'use strict';
 const { launchBrowser, createClient, fetchDay } = require('./lib/jygs');
 
-async function query(date) {
+const session = require('./lib/session');
+
+async function query(date, store = session, launch = launchBrowser, read = fetchDay) {
   const today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
   const day = new Date(date + 'T00:00:00Z');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(+day) ||
       day.toISOString().slice(0, 10) !== date || date > today || [0, 6].includes(day.getUTCDay())) {
     throw Error('请选择有效的交易日期。');
   }
-  const browser = await launchBrowser({ headless: false }).catch(() => {
-    throw Error('无法启动浏览器，请检查 Chrome 或 Edge。');
-  });
-  const deadline = setTimeout(() => browser.close().catch(() => {}), 245000);
-  try {
-    const ctx = await browser.newContext();
-    const page = await ctx.newPage();
-    return await waitForLogin(ctx, page, date);
-  } finally {
-    clearTimeout(deadline);
-    await browser.close();
+  const cookies = store.load();
+  if (cookies.length) {
+    try {
+      return await attempt(true);
+    } catch (err) {
+      if (err.code !== 'JYGS_NO_LOGIN') throw err;
+    }
+  }
+  return attempt(false);
+
+  async function attempt(reuse) {
+    const browser = await launch({ headless: reuse }).catch(() => {
+      throw Error('无法启动浏览器，请检查 Chrome 或 Edge。');
+    });
+    const deadline = setTimeout(() => browser.close().catch(() => {}), reuse ? 60000 : 180000);
+    try {
+      const ctx = await browser.newContext();
+      if (reuse) await ctx.addCookies(cookies);
+      const page = await ctx.newPage();
+      let result;
+      if (reuse) {
+        await page.goto('https://www.jiuyangongshe.com/action', {waitUntil:'load', timeout:30000});
+        if (/\/login(?:[/?#]|$)/i.test(page.url())) {
+          throw Object.assign(Error('需要登录'), {code:'JYGS_NO_LOGIN'});
+        }
+        await page.waitForFunction(() => window.$nuxt?.$store?.state &&
+          typeof globalThis.nR4xKp7mQa === 'function', null, {timeout:15000});
+        result = await read(createClient(ctx, page), date);
+      } else {
+        result = await waitForLogin(ctx, page, date, read);
+      }
+      // 仅在目标日接口验证通过后更新登录凭据，绝不传递行情给会话存储。
+      try {
+        if (!store.save(await ctx.cookies())) result.sessionWarning = true;
+      } catch {
+        result.sessionWarning = true;
+      }
+      return result;
+    } finally {
+      clearTimeout(deadline);
+      await browser.close();
+    }
   }
 }
 
@@ -78,7 +111,7 @@ async function waitForLogin(ctx, page, date, read = fetchDay) {
   throw Error('登录超时，请登录后点弹窗右下角的绿色查询按钮。');
 }
 
-module.exports = { waitForLogin };
+module.exports = { query, waitForLogin };
 
 if (require.main === module) {
   query(process.argv[2]).then(day => console.log(JSON.stringify(day))).catch(err => {
