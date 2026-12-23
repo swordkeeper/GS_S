@@ -198,7 +198,7 @@ def collect(db,read,interval=5,progress=log,refresh=False):
     written=failed=0
     page=read("start")
     if page["mode"] not in ("article","profile"):
-        raise RuntimeError("请先在微信阅读器首个标签打开已配置的公众号文章列表，再启动更新。")
+        raise RuntimeError("请先在微信阅读器首个标签打开GS_S 公众号文章列表，再启动更新。")
     single=page["mode"]=="article"
     if not single and not page.get("cards"):page=nav.wait_for(read,"profile",progress=progress)
     while True:
@@ -251,21 +251,50 @@ def collect(db,read,interval=5,progress=log,refresh=False):
     progress(f"更新完成，写入 {written} 篇，待重试 {failed} 篇。已打开的阅读网页可按 F5 刷新。")
     return written,failed
 
-def run(path,status=False):
+def backup_archive(path, folder):
+    """Save a consistent copy of each database before update, including every image shard."""
+    with closing(sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True)) as db:
+        refs={r[0] for r in db.execute("SELECT DISTINCT media_zip FROM posts WHERE typeof(media_zip)='text' AND media_zip<>''")}
+    files=[path,*sorted((path.parent/"图片库").glob("*.sqlite3"))]
+    if not refs.issubset({p.stem for p in files[1:]}):
+        raise ValueError("图片月库不完整，请先恢复缺失文件。")
+    folder.mkdir(parents=True,exist_ok=False)
+    for src in files:
+        dest=folder/src.relative_to(path.parent)
+        dest.parent.mkdir(exist_ok=True)
+        with closing(sqlite3.connect(src.resolve().as_uri()+"?mode=ro",uri=True)) as db, closing(sqlite3.connect(dest)) as copy:
+            db.backup(copy)
+            if copy.execute("PRAGMA quick_check").fetchone()[0]!="ok":
+                raise ValueError("备份完整性检查失败。")
+
+
+def run(path,status=False,probe=False):
     require(nav.EXE.is_file(),"微信阅读组件未打包")
-    mode="ro" if status else "rw"
+    mode="ro" if status or probe else "rw"
     with closing(sqlite3.connect(path.resolve().as_uri()+"?mode="+mode,uri=True,timeout=15)) as db:
         db.execute("PRAGMA foreign_keys=ON")
         known=archive(db)
         log(f"现有 {len(known)} 篇，最近发表日期 {next(iter(known.values()))['day']}。")
         if status:return 0
-        wxdata.configure()
+        try:reader=nav.discover(db,known,log)
+        except nav.DiscoveryError as exc:
+            log(str(exc))
+            return 3
+        if probe:return 0
         log("请保持微信阅读器在前台。按住 Esc 可以停止，已入库内容会保留。")
         token=hashlib.sha256(str(path.resolve()).casefold().encode()).hexdigest()[:22]
         lock=Path(tempfile.gettempdir())/("GS_S-"+token+".lock")
         try:fd=os.open(lock,os.O_RDWR|os.O_CREAT|os.O_EXCL|os.O_TEMPORARY)
         except OSError as exc:raise RuntimeError("已有更新正在运行，或暂时无法锁定任务。") from exc
         try:
-            count,failed=collect(db,nav.Reader(log),refresh=True)
+            from project_settings import ROOT
+            folder=ROOT/"private"/"workbench"/"backups"/dt.datetime.now(wxdata.TZ).strftime("%Y-%m-%dT%H-%M-%S_%f")
+            log("正在备份主库和图片月库。")
+            try:backup_archive(path,folder)
+            except (ValueError,sqlite3.Error,OSError):
+                log("备份失败，请检查主库、图片月库和磁盘空间。未启动写入。")
+                return 4
+            log("备份完成 "+folder.name)
+            count,failed=collect(db,reader,refresh=True)
             return 2 if failed else 0
         finally:os.close(fd)

@@ -56,6 +56,36 @@ class Feed:
         return {"mode": "ok"}
 
 
+class DiscoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.known={str(i):dict(aid=str(i),day="2026-12-21",title=f"模拟文章{i}") for i in (1,2)}
+        self.profile=dict(hwnd=1,name="演示",profile="id",match=False,other=False,
+                          cards=["模拟文章1 阅读 10","模拟文章2 阅读 20"])
+    def test_unique_links_or_history(self):
+        self.assertEqual(wxnav.select_profile([self.profile],self.known)[1],1)
+        direct=dict(self.profile,hwnd=2,match=True,cards=["未收录 阅读 15"])
+        self.assertEqual(wxnav.select_profile([self.profile,direct],self.known),(direct,2))
+        new=dict(self.profile,cards=["2026-12-22 未收录 阅读 15"])
+        self.assertEqual(wxnav.select_profile([new],self.known)[1],0)
+    def test_reject_ambiguous_or_wrong(self):
+        for candidates in ([],[dict(self.profile,other=True)],[self.profile,dict(self.profile,hwnd=2)],
+                           [dict(self.profile,cards=["模拟文章1 阅读 10"]*2)]):
+            with self.assertRaises(wxnav.DiscoveryError):
+                wxnav.select_profile(candidates,self.known)
+        with self.assertRaises(ValueError):
+            wxdata.identity(dict(biz="other",mid="12345678",idx="1",sn="a"*32))
+    def test_archive_identity(self):
+        from project_settings import archive_biz
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE posts(url)")
+        with self.assertRaises(ValueError):archive_biz(db)
+        db.execute("INSERT INTO posts VALUES('https://mp.weixin.qq.com/s?__biz=demo%3D')")
+        self.assertEqual(archive_biz(db),"demo=")
+        db.execute("INSERT INTO posts VALUES('https://mp.weixin.qq.com/s?__biz=other')")
+        with self.assertRaises(ValueError):archive_biz(db)
+
+
 class PortableTests(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
@@ -67,6 +97,13 @@ class PortableTests(unittest.TestCase):
         self.db.execute("PRAGMA foreign_keys=ON")
         self.view = reader.connect(self.path)
         self.addCleanup(self.view.close)
+
+    def test_backup_archive(self):
+        folder=self.path.parent/"bak"
+        increment.backup_archive(self.path,folder)
+        self.assertEqual(reader.catalog(folder/self.path.name),reader.catalog(self.path))
+        with increment.closing(reader.connect(folder/self.path.name)) as copy:
+            assets.verify(copy)
 
     def test_study_snapshot_and_reader_shell(self):
         path = Path(__file__).resolve().parents[1] / "export_study.py"

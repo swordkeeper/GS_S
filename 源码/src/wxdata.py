@@ -1,13 +1,13 @@
 import datetime as dt
 import re
 from urllib.parse import parse_qs,urlsplit,urlencode
-from project_settings import display, target
-PROFILE={"name":"GS_S","biz":"demo","gh":"demo"}
+from project_settings import display
+PROFILE={"name":"GS_S","biz":"demo","profile":"demo"}
 BIZ=PROFILE["biz"]
-def configure():
+def configure(biz,profile):
     global BIZ,PROFILE
-    PROFILE=target()
-    BIZ=PROFILE["biz"]
+    PROFILE=dict(name=profile["name"],profile=profile["profile"],biz=biz)
+    BIZ=biz
 def alias(s):
     return display(s,PROFILE)
 TZ=dt.timezone(dt.timedelta(hours=8))

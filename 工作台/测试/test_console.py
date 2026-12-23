@@ -129,18 +129,15 @@ class Suite(unittest.TestCase):
             db.execute("CREATE TABLE media(id,data)")
         reader = root/"reader.exe"
         reader.touch()
-        cfg = {"name":"demo","biz":"test","gh":"demo"}
-        self.assertFalse(collect.matches(dict(cfg,biz="other"),path))
         class Native:
             def __enter__(self):
                 with closing(sqlite3.connect(path)) as db, db:
                     db.execute("UPDATE posts SET comment_count=6")
                     db.execute("INSERT INTO posts VALUES('2026-12-22',1,0,'https://example.com/?__biz=test',NULL)")
-                return SimpleNamespace(pid=os.getpid(),stdout=[],wait=lambda:0)
+                return SimpleNamespace(pid=os.getpid(),stdout=["备份完成 2026-12-22T10-30-00_123456".encode()],wait=lambda:0)
             def __exit__(self,*args):
                 pass
-        with patch.object(collect,"STATE",root), patch.object(collect,"target",return_value=cfg), \
-             patch.object(collect,"local",side_effect={"database":path,"reader":reader}.__getitem__), \
+        with patch.object(collect,"local",side_effect={"database":path,"reader":reader}.__getitem__), \
              patch.object(subprocess,"Popen",return_value=Native()) as native, \
              patch.object(subprocess,"run",return_value=SimpleNamespace(returncode=0)) as check:
             status,msg=collect.update({"started":"2026-12-22T10:30:00","id":"12345678"},lambda *a:None)
@@ -148,9 +145,7 @@ class Suite(unittest.TestCase):
         self.assertEqual(check.call_args.args[0], [str(reader),"--check"])
         self.assertEqual(status,"已入库")
         self.assertIn("新增文章 1 篇，留言及回复 3 条",msg)
-        saved=next((root/"backups").iterdir())
-        self.assertEqual(collect.counts(saved/path.name)[:3], (1,4,1))
-        self.assertTrue((saved/"图片库"/"2026-12.sqlite3").exists())
+        self.assertIn("2026-12-22T10-30-00_123456",msg)
 
     def test_boundaries(self):
         def check(k,hm):
@@ -168,28 +163,21 @@ class Suite(unittest.TestCase):
             self.assertEqual(check("compare","19:00")[0],"待新证据")
         self.assertIn("00003_2026-12-22_预测.json",[p.name for p in cycle.source_files("opening","2026-12-22")[0]])
 
-    def test_no_profile(self):
-        with patch.object(collect,"target",side_effect=ValueError()),patch.object(collect,"backup") as backup:
-            self.assertEqual(collect.update({},lambda *a:None)[0],"待配置")
-            backup.assert_not_called()
-        self.assertEqual(self.request("/api/profile", {}, self.lib.url)[0],403)
+    def test_missing_wechat(self):
+        class Native:
+            def __enter__(self):
+                return SimpleNamespace(pid=os.getpid(),stdout=["公众号与文章库不符".encode()],wait=lambda:3)
+            def __exit__(self,*args):pass
+        with patch.object(subprocess,"Popen",return_value=Native()):
+            result=collect.update({},lambda *a:None)
+        self.assertEqual(result[0],"未匹配列表")
+        self.assertIn("不符",result[1])
+        self.assertEqual(self.request("/api/profile",{})[0],404)
 
-    def test_local_import(self):
-        root = Path(self.temp.name)
-        dest = root/"private"/"target.json"
-        path = root/"data.sqlite3"
-        with closing(sqlite3.connect(path)) as db, db:
-            db.execute("CREATE TABLE posts(day,url)")
-            db.execute("INSERT INTO posts VALUES('2026-12-21','https://example.com/?__biz=test')")
-        cfg = {"name":"demo","biz":"test","gh":"demo","ignored":"not saved"}
-        with patch.object(collect,"ROOT",root), patch.object(Path,"home",return_value=root), \
-             patch.object(collect,"local",side_effect={"profile":dest,"database":path}.__getitem__):
-            self.assertEqual(self.request("/api/profile",dict(cfg,biz="other"))[0],400)
-            self.assertFalse(dest.exists())
-            self.assertEqual(self.request("/api/profile",cfg)[0],200)
-            self.assertNotIn("ignored",json.loads(dest.read_text("utf8")))
-            self.assertEqual(self.request("/api/profile",cfg)[0],400)
-            self.assertEqual(self.runs.history(),[])
+    def test_update_button_has_no_import_gate(self):
+        self.assertNotIn(b"importProfile", self.request("/")[1])
+        self.assertNotIn(b"target.json", self.request("/app.js")[1])
+        self.assertNotIn("configured",json.loads(self.request("/api/overview")[1]))
 
     def test_race(self):
         from concurrent.futures import ThreadPoolExecutor

@@ -68,11 +68,6 @@ class Index:
             count = last = comments = images = None
             errors.append("原帖库暂不可读")
         try:
-            from collect import matches
-            configured = matches(settings.target(),settings.local("database"))
-        except (OSError, ValueError, AttributeError,reader.sqlite3.Error):
-            configured = False
-        try:
             text = (settings.local("knowledge") / "总大脑.md").read_text("utf8")
             model = re.search(r"总大脑 · (M\d+)", text)[1]
             rules = int(re.search(r"(\d+) 条判断", text)[1])
@@ -85,7 +80,7 @@ class Index:
         except (OSError, subprocess.SubprocessError):
             files = self.entries
             errors.append("无法刷新文件索引，请检查 Git")
-        return dict(posts=count, last=last, comments=comments, images=images, configured=configured,
+        return dict(posts=count, last=last, comments=comments, images=images,
                     model=model, rules=rules, pending=pending[1].strip() if pending else "",
                     files=files, errors=errors)
 

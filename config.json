@@ -17,7 +17,6 @@
   "reader_port": 18763,
   "browser": "",
   "font": "",
-  "profile": "private/target.json",
   "reader": "展示/打开阅读.exe",
   "manual_tasks": "管理/手动任务.json",
   "workbench_port": 18764,

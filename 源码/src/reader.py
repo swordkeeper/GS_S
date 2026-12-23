@@ -162,15 +162,16 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--update",action="store_true")
+    parser.add_argument("--probe",action="store_true")
     parser.add_argument("--status",action="store_true")
     parser.add_argument("--check",action="store_true")
     parser.add_argument("--serve-only",action="store_true")
     parser.add_argument("--port",type=int,default=PORT)
     args=parser.parse_args()
     if not DATABASE.is_file():raise RuntimeError("未找到配置的数据库："+DATABASE.name)
-    if args.update or args.status:
+    if args.update or args.status or args.probe:
         from increment import run
-        return run(DATABASE,args.status)
+        return run(DATABASE,args.status,args.probe)
     if args.check:
         from assets import verify
         with closing(connect(DATABASE)) as db:verify(db)

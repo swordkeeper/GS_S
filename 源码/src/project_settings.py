@@ -15,7 +15,7 @@ def load_base():
 
 ROOT=load_base()
 CFG=ROOT/'config.json'
-DEFAULT={'database':'GS_S.sqlite3','reader_port':18763,'profile':'private/target.json'}
+DEFAULT={'database':'GS_S.sqlite3','reader_port':18763}
 def config():
     data=dict(DEFAULT)
     if CFG.is_file():data.update(json.loads(CFG.read_text('utf-8-sig')))
@@ -78,15 +78,21 @@ def browser():
 def font():
     if config().get('font'):return str(local('font'))
     return 'arial.ttf'
-def target():
-    path=local('profile')
-    if not path.is_file():
-        path=Path.home()/'.gs_s'/'target.json'
-    if not path.is_file():raise ValueError('请先按说明填写本机专用的采集配置。')
-    data=json.loads(path.read_text('utf-8-sig'))
-    if not all(isinstance(data.get(k),str) and data[k].strip() for k in ('name','biz','gh')):
-        raise ValueError('缺少公众号名称、业务标识或原始编号。')
-    return data
+def archive_biz(db):
+    """Derive the single allowed publisher from canonical links, never from a display name."""
+    from urllib.parse import parse_qs, urlsplit
+    identities=set()
+    for url, in db.execute("SELECT url FROM posts"):
+        u=urlsplit(url)
+        if u.scheme!='https' or u.hostname!='mp.weixin.qq.com' or u.path!='/s':
+            continue
+        ids=parse_qs(u.query,keep_blank_values=True).get('__biz',[])
+        if len(ids)!=1 or not ids[0].strip():
+            raise ValueError("原文链接的公众号标识不完整。请核对主库。")
+        identities.add(ids[0])
+    if len(identities)!=1:
+        raise ValueError("无法从原文链接确认唯一公众号。请核对主库。")
+    return identities.pop()
 
 def display(text,profile):
     if not isinstance(text,str):return text

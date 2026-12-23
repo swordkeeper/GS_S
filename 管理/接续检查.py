@@ -1,9 +1,10 @@
-"""只读取项目、本机配置。由 Codex 按接续协议执行修复。"""
-import subprocess,sys
+"""只读取项目文件与原文来源。由 Codex 按接续协议执行修复。"""
+import sqlite3,subprocess,sys
+from contextlib import closing
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'源码'/'src'))
-from project_settings import target,local
+from project_settings import archive_biz,local
 def git(*args):
     return subprocess.check_output(['git',*args],cwd=ROOT).decode().strip()
 def status():
@@ -20,7 +21,10 @@ def status():
             head=git('ls-tree','HEAD','--',key)
             result='与 HEAD 一致' if head and head.split()[2]==git('hash-object','--',key) else '有本地变动，请勿覆盖'
         print(key,result)
-    try:target();print('采集配置已找到')
-    except (OSError,ValueError):print('采集配置缺失或无效')
+    try:
+        with closing(sqlite3.connect(local('database').resolve().as_uri()+'?mode=ro',uri=True)) as db:
+            archive_biz(db)
+        print('主库公众号来源唯一，更新时从微信文章列表识别。')
+    except (OSError,ValueError,sqlite3.Error):print('无法确定唯一来源，请核对主库和原文链接。')
 if __name__=="__main__":
     status()

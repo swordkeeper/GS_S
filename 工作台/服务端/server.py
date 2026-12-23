@@ -67,20 +67,10 @@ class Control(BaseHTTPRequestHandler):
         if (not self.valid_host() or self.headers.get("Origin") != s.origin or
                 self.headers.get("X-GS-Token") != s.token or self.headers.get("Content-Type") != "application/json"):
             return self.reply({"error":"来源无效或服务已重启，请刷新页面。"}, 403)
-        if self.path not in ("/api/runs", "/api/profile"):
+        if self.path != "/api/runs":
             return self.reply({}, 404)
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if self.path == "/api/profile":
-                from collect import import_target
-                if not 0 < length <= 16384:
-                    raise ValueError()
-                data = json.loads(self.rfile.read(length))
-                try:
-                    import_target(data)
-                except ValueError as exc:
-                    return self.reply({"error":str(exc)},400)
-                return self.reply({"configured":True})
             if not 0 < length < 256:
                 raise ValueError()
             data = json.loads(self.rfile.read(length))

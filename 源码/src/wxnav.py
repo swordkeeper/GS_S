@@ -4,6 +4,66 @@ import wxdata
 from wxdata import identity, key, ended, publication
 ROOT=Path(sys.executable).parent if getattr(sys,"frozen",False) else Path(__file__).resolve().parent
 EXE=Path(getattr(sys,"_MEIPASS",ROOT))/"WeChatReader.exe"
+class DiscoveryError(RuntimeError):
+    pass
+
+
+def select_profile(profiles, known):
+    """List selection only. Every opened article still must pass Biz and author checks."""
+    candidates={}
+    index=index_cards(known,{})
+    for p in profiles:
+        if not p.get("cards") or not p.get("name") or not p.get("profile") or not p.get("hwnd"):
+            continue
+        if p["other"]:
+            continue
+        # At most one hit per distinct archived article. Captions can omit dates.
+        hits=set()
+        for card in p["cards"]:
+            k=key(card_title(card))
+            ids=index.get(k,set())
+            if len(ids)==1:
+                hits.update(ids)
+        priority=2 if p["match"] else 1 if len(hits)>=2 else 0
+        candidates[p["hwnd"],p["profile"]]=(priority,p)
+    if not candidates:
+        if any(p.get("other") for p in profiles):
+            raise DiscoveryError("公众号与文章库不符，请切换到 GS_S 文章列表。")
+        raise DiscoveryError("未找到列表，请在电脑版微信阅读器打开 GS_S 公众号文章列表并保持可见。")
+    best=max(rank for rank,_ in candidates.values())
+    matches=[p for rank,p in candidates.values() if rank==best]
+    if len(matches)!=1:
+        raise DiscoveryError("发现多个候选列表，请只保留一个 GS_S 公众号列表。")
+    p=matches[0]
+    if best==0:
+        # A long gap can put every known post below the first screen. Do not choose
+        # a random account. Only accept an all-new dated list as a provisional source.
+        latest=max(item["day"] for item in known.values())
+        dates=[key(card_title(c))[0] for c in p["cards"]]
+        if not all(day>latest for day in dates):
+            raise DiscoveryError("暂不能匹配列表，请向下加载几篇已入库的旧文后重试。")
+    return p,best
+
+
+def discover(db,known,progress=print):
+    from project_settings import archive_biz
+    biz=archive_biz(db)
+    proc=subprocess.run([str(EXE),"discover","0",""],cwd=ROOT,
+                        env=dict(os.environ,GS_PROFILE_BIZ=biz),capture_output=True,timeout=40)
+    if proc.returncode or not proc.stdout:
+        raise DiscoveryError("微信阅读组件未正常退出。")
+    result=json.loads(proc.stdout.decode("utf-8-sig"))
+    if result.get("mode")!="discovery":
+        raise DiscoveryError("微信列表识别中断，请保持列表可见后重试。")
+    profile,rank=select_profile(result["profiles"],known)
+    wxdata.configure(biz,profile)
+    reader=Reader(progress)
+    reader.hwnd=str(profile["hwnd"])
+    reader.profile_hwnd=reader.hwnd
+    progress(("列表仅含新日期，打开后核对原文来源。","已匹配历史文章，入库前逐篇核对来源。","已匹配公众号链接，入库前逐篇核对来源。")[rank])
+    return reader
+
+
 class Reader:
     def __init__(self,progress=print):
         self.hwnd="0"
@@ -14,7 +74,7 @@ class Reader:
         if cmd=="open":arg=base64.b64encode(arg.encode()).decode()
         h=self.profile_hwnd if cmd=="home" else self.hwnd
         if not h:return {"mode":"wait"}
-        p=subprocess.run([str(EXE),cmd,h,arg],cwd=ROOT,env=dict(os.environ,GS_PROFILE_NAME=wxdata.PROFILE["name"],GS_PROFILE_BIZ=wxdata.BIZ,GS_PROFILE_GH=wxdata.PROFILE["gh"]),capture_output=True,timeout=40)
+        p=subprocess.run([str(EXE),cmd,h,arg],cwd=ROOT,env=dict(os.environ,GS_PROFILE_NAME=wxdata.PROFILE["name"],GS_PROFILE_BIZ=wxdata.BIZ,GS_PROFILE_KEY=wxdata.PROFILE["profile"]),capture_output=True,timeout=40)
         if p.returncode or not p.stdout:raise RuntimeError("微信阅读组件未正常退出")
         return json.loads(p.stdout.decode("utf-8-sig"))
 

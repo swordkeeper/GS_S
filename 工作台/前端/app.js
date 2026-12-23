@@ -54,8 +54,7 @@ function summary(){
     const name=p.split('/').pop().replace(/\.pdf$/,'').replace(/^20\d{6}_/,'').replace(/^GS_S_20\d{6}$/,'原始封存预测');
     return link(p,'<span class="pdf">PDF</span><strong>'+esc(name)+'</strong><small>'+day+'</small>'+icon('M7 17L17 7M7 7h10v10',16));
   }).join('')||'<p>尚无报告</p>';
-  $('setup').innerHTML='<span>原帖入库至 '+esc(d.last??'未知')+'</span><span>'+(d.cli?'Codex CLI 已找到':'未找到 Codex CLI')+'</span><span class="'+(d.configured?'':'warn')+'">'+(d.configured?'采集配置已就绪':'新帖采集缺少配置 · <a target="_blank" rel="noopener" href="'+fileUrl('管理/换机操作.md')+'">查看导入方法 ↗</a>')+'</span>';
-  $('profileBox').hidden=d.configured;
+  $('setup').innerHTML='<span>原帖入库至 '+esc(d.last??'未知')+'</span><span>'+(d.cli?'Codex CLI 已找到':'未找到 Codex CLI')+'</span><span>点击更新时自动核对公众号</span>';
   const signature=JSON.stringify(d.tasks||[]);
   if($('tasks').dataset.content!==signature){
     $('tasks').dataset.content=signature;
@@ -107,11 +106,11 @@ function renderRuns(){
     const noCli=key!=='update'&&!info.cli;
     b.disabled=!!running||busy||noCli;
     b.classList.toggle('running',!!running&&top.task===key);
-    const state=noCli?'未找到 Codex':key==='update'&&!info.configured?'待导入配置':
+    const state=noCli?'未找到 Codex':
       run?run.started.slice(5,10)+' '+run.started.slice(11,16)+' · '+run.status:'尚未运行';
     b.querySelector('small').textContent=state;
     b.querySelector('small').className=run&&['已完成','已入库'].includes(run.status)?'done':'';
-    b.querySelector('em').textContent=b.classList.contains('running')?top.status:key==='update'&&!info.configured?'先配置':'运行';
+    b.querySelector('em').textContent=b.classList.contains('running')?top.status:'运行';
   }
   $('activity').innerHTML=top?'<div class="lastRun"><a href="#runs">'+(running?'正在运行':'最近运行')+' · '+esc(titleOf(top.task))+'　'+esc(top.status)+'　查看记录 →</a>'+
     (running||!previous[top.task]?'<p>'+esc(top.message.slice(0,180))+(top.message.length>180?'…':'')+'</p>':'')+'</div>':'';
@@ -134,12 +133,6 @@ async function sync(full=false){
 }
 async function start(task){
   if(busy||!info)return;
-  if(task==='update'&&!info.configured){
-    $('profileBox').scrollIntoView({block:'center',behavior:'smooth'});
-    $('profileNote').textContent='请先导入本机配置，再将微信阅读器首个标签切到公众号列表，手动点 01。';
-    $('profile').click();
-    return;
-  }
   busy=true;renderRuns();alertText();
   try{
     await api('runs',{method:'POST',headers:{'Content-Type':'application/json','X-GS-Token':info.token},body:JSON.stringify({task,id:crypto.randomUUID().replaceAll('-','')})});
@@ -149,20 +142,6 @@ async function start(task){
 }
 $('refresh').innerHTML=icon('M20 10a8 8 0 1 0-1 7M20 4v6h-6',18);
 $('refresh').onclick=()=>sync(true);
-$('importProfile').onclick=()=>$('profile').click();
-$('profile').onchange=async e=>{
-  const file=e.target.files[0];if(!file)return;
-  e.target.value='';
-  $('importProfile').disabled=true;
-  try{
-    if(file.size>16384)throw Error('文件过大，请选择原设备的 target.json。');
-    const raw=(await file.text()).replace(/^\uFEFF/,'');
-    await api('profile',{method:'POST',headers:{'Content-Type':'application/json','X-GS-Token':info.token},body:raw});
-    await sync(true);
-    alertText('已导入本机配置。请保持微信阅读器第一个标签为目标公众号列表，再点击 01 更新文章。');
-  }catch(err){$('profileNote').textContent=err.message}
-  finally{$('importProfile').disabled=false}
-};
 window.onhashchange=()=>{page=0;route();scrollTo(0,0)};
 $('query').oninput=$('type').onchange=()=>{page=0;library()};
 waves();sync(true);

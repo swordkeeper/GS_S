@@ -17,7 +17,7 @@ using A = System.Windows.Automation.AutomationElement;
 using Cond = System.Windows.Automation.Condition;
 
 partial class WeChatReader {
-    static readonly string Biz=Environment.GetEnvironmentVariable("GS_PROFILE_BIZ"), Name=Environment.GetEnvironmentVariable("GS_PROFILE_NAME"), Gh=Environment.GetEnvironmentVariable("GS_PROFILE_GH");
+    static readonly string Biz=Environment.GetEnvironmentVariable("GS_PROFILE_BIZ"), Name=Environment.GetEnvironmentVariable("GS_PROFILE_NAME"), Profile=Environment.GetEnvironmentVariable("GS_PROFILE_KEY");
     static readonly Regex More = new Regex(@"^(?:展开|查看|还有|共)?\s*\d+\s*条回复$|^(?:展开|查看)(?:更多|全部)回复$");
     static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength=36000000 };
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
@@ -45,9 +45,49 @@ partial class WeChatReader {
         var m=Regex.Match(u.Query,@"[?&]"+name+@"=([^&]*)");
         return Uri.UnescapeDataString(m.Groups[1].Value);
     }
+    // Only inspect public subscription documents. Never activate a window in this pass.
+    static string ProfileKey(string raw) {
+        const string prefix="weixin://resourceid/SubscriptionProfile/";
+        if(!raw.StartsWith(prefix,StringComparison.OrdinalIgnoreCase))return "";
+        string value=Uri.UnescapeDataString(raw.Substring(prefix.Length));
+        var id=Regex.Match(value,@"(?<![\w])gh_[a-zA-Z0-9_]+");
+        return id.Success?id.Value:value;
+    }
+    static object Discover() {
+        var found=new List<object>();
+        var documents=new PropertyCondition(A.ControlTypeProperty,ControlType.Document);
+        foreach(A w in A.RootElement.FindAll(TreeScope.Children,Cond.TrueCondition)){
+            try {
+                var handle=new IntPtr(w.Current.NativeWindowHandle);
+                if(!IsReader(handle))continue;
+                foreach(A e in w.FindAll(TreeScope.Descendants,documents)){
+                    if(stop)throw new OperationCanceledException();
+                    string key=ProfileKey(Url(e)??"");
+                    if(String.IsNullOrEmpty(key)||e.Current.IsOffscreen)continue;
+                    string account=(e.Current.Name??"").Trim();
+                    if(String.IsNullOrEmpty(account))continue;
+                    doc=e;mode="profile";Collect();
+                    var ids=new HashSet<string>();
+                    foreach(A card in cards) {
+                        Uri link;
+                        if(!Uri.TryCreate(card.Cached.HelpText,UriKind.Absolute,out link)
+                            ||link.Host!="mp.weixin.qq.com"||link.AbsolutePath!="/s")continue;
+                        var biz=Field(link,"__biz");
+                        if(!String.IsNullOrEmpty(biz))ids.Add(biz);
+                    }
+                    found.Add(new {hwnd=handle.ToInt64(),name=account,profile=key,
+                        match=ids.Contains(Biz),other=ids.Any(x=>x!=Biz),cards=cards.Select(Text).ToArray()});
+                }
+            }catch(OperationCanceledException){throw new Exception("用户停止");}
+             catch(ElementNotAvailableException){}
+             catch(InvalidOperationException){}
+             catch(COMException){}
+        }
+        return new {mode="discovery",profiles=found};
+    }
     static bool Identify(A e) {
         string raw=Url(e)??"", t=(e.Current.Name??"").Trim();
-        if(raw.StartsWith("weixin://resourceid/SubscriptionProfile/",StringComparison.OrdinalIgnoreCase) && t==Name && Uri.UnescapeDataString(raw).Contains(Gh)){
+        if(t==Name && ProfileKey(raw)==Profile){
             mode="profile"; title=t; doc=e; mid=""; return true;
         }
         Uri u;
@@ -169,7 +209,12 @@ partial class WeChatReader {
                 left.Add(rect.IsEmpty?-1:(int)rect.Left);
             }
         }
-        return new {mode,hwnd=hwnd.ToInt64(),biz=Biz,mid,idx,sn,title,body,body_left,body_top,date,labels,left,
+        // Recheck the URL after accessibility traversal in case the user switched tabs.
+        Uri verified;
+        if(!Uri.TryCreate(Url(doc),UriKind.Absolute,out verified)||verified.Host!="mp.weixin.qq.com"
+           ||verified.AbsolutePath!="/s"||Field(verified,"__biz")!=Biz||Field(verified,"mid")!=mid
+           ||Field(verified,"idx")!=idx||Field(verified,"sn")!=sn)throw new Exception("页面正在切换");
+        return new {mode,hwnd=hwnd.ToInt64(),biz=Field(verified,"__biz"),mid,idx,sn,title,body,body_left,body_top,date,labels,left,
             folds=folds.Count, captured=DateTime.UtcNow.ToString("o"),media_scan=true,
             targets=targets.Select(t=>new {t.area,t.index,t.token,t.url,t.card}).ToArray()};
     }
@@ -268,10 +313,16 @@ partial class WeChatReader {
             if(Inspect(hwnd)&&mode=="profile")return new {mode="ok"};
             Guard();SendKeys.SendWait("^1");return new {mode="ok"};
         }
-        if(!Locate(h))return new {mode="wait"};
+        if(cmd=="start" && h!=0) {
+            var selected=new IntPtr(h);
+            if(!IsReader(selected)||!Inspect(selected)||mode!="profile")return new {mode="changed"};
+        } else if(!Locate(h))return new {mode="wait"};
         if(h!=0 && h!=hwnd.ToInt64() && cmd!="read")return new{mode="changed"};
         if(cmd=="read"&&h!=0)Guard();
-        if(cmd=="start")Focus();
+        if(cmd=="start"){
+            Focus();
+            if(!Inspect(hwnd)||mode!="profile")return new {mode="changed"};
+        }
         if(cmd=="return"){
             if(mode=="profile")return new {mode="ok"};
             if(mode!="article"||args[2]!=mid+"-"+idx)throw new Exception("标签已切换，未关闭");
@@ -314,7 +365,9 @@ partial class WeChatReader {
         Console.OutputEncoding=new UTF8Encoding(false);
         SetProcessDPIAware();
         try{
-            if(String.IsNullOrWhiteSpace(Name)||String.IsNullOrWhiteSpace(Biz)||String.IsNullOrWhiteSpace(Gh))throw new Exception("缺少本机采集配置");
+            if(String.IsNullOrWhiteSpace(Biz))throw new Exception("文章库缺少来源标识");
+            if(args[0]=="discover"){Console.WriteLine(Json.Serialize(Discover()));return;}
+            if(String.IsNullOrWhiteSpace(Name)||String.IsNullOrWhiteSpace(Profile))throw new Exception("未识别公众号列表");
             Console.WriteLine(Json.Serialize(Run(args)));
         }
         catch(Background){Console.WriteLine(Json.Serialize(new{mode="background"}));}
