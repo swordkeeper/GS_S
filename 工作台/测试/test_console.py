@@ -77,6 +77,16 @@ class Suite(unittest.TestCase):
             self.assertEqual(run.call_args.args[0][1:], ["query.js", valid["date"]])
         self.assertEqual(self.runs.history(), [])
 
+    def test_jygs_reconnect(self):
+        import jygs
+        from concurrent.futures import Future
+        active = Future()
+        active.set_result(({"date":"2026-12-22"}, 200))
+        with patch.dict(jygs._active, {"2026-12-22":active}), patch("jygs._run") as run, patch("jygs.Path.is_file", return_value=True):
+            self.assertEqual(self.request("/api/jygs", {"date":"2026-12-22"})[0], 200)
+            self.assertEqual(self.request("/api/jygs", {"date":"2026-12-21"})[0], 409)
+            run.assert_not_called()
+
     def test_read_only(self):
         for url in ("/", "/api/overview", "/api/runs"):
             self.assertEqual(self.request(url)[0], 200)

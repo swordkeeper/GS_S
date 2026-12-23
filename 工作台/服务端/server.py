@@ -93,6 +93,8 @@ class Control(BaseHTTPRequestHandler):
                 raise ValueError()
             s.runs.start(data["task"], data["id"])
             self.reply({"id": data["id"]}, 202)
+        except ConnectionError:
+            return  # 原标签页已离开，无需再次向断开的连接写入错误响应。
         except Busy as exc:
             self.reply({"error": str(exc)}, 409)
         except (ValueError, TypeError, KeyError):

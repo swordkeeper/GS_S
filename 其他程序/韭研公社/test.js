@@ -2,6 +2,23 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { fetchDay, launchBrowser } = require('./lib/jygs');
+const { waitForLogin } = require('./query');
+
+test('登录标识未变化时，手动确认可以重试并取回原日期', async t => {
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.route('**/*', r => r.fulfill({contentType:'text/html',body:'<body>模拟登录</body>'}));
+  let calls = 0;
+  const result = waitForLogin(page.context(), page, '2026-01-05', async (_, date) => {
+    if (++calls === 1) throw Object.assign(Error(), {code:'JYGS_NO_LOGIN'});
+    return date;
+  });
+  await page.getByText('已登录，查询').click({timeout:4000});
+  await page.getByText('登录后点此重试').click({timeout:4000});
+  assert.equal(await result, '2026-01-05');
+  assert.equal(calls, 2);
+});
 
 test('指定日期分页、分类与数值换算', async () => {
   const date = '2026-01-05';

@@ -71,7 +71,7 @@ async function run() {
   const date = $('date').value;
   const request = pending = new AbortController();
   $('go').disabled = $('date').disabled = true;
-  reset('正在查询 ' + date, '请在弹出的窗口中完成登录，查询结束后窗口会自动关闭。');
+  reset('正在查询 ' + date, '请在弹窗中登录。如未自动返回，请点弹窗右下角的绿色「已登录，查询」按钮。');
   try {
     const res = await fetch('/api/jygs', {
       method: 'POST', headers: {'Content-Type':'application/json', 'X-GS-Token':token},
