@@ -19,7 +19,8 @@
   "font": "",
   "profile": "private/target.json",
   "reader": "展示/打开阅读.exe",
-  "schedule": "管理/定时任务.json",
+  "manual_tasks": "管理/手动任务.json",
+  "workbench_port": 18764,
   "reviews": "知识节点/03_核验",
   "revisions": "知识节点/04_进化"
 }

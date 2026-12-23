@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GS_S · 研究工作台</title><link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body>
+<header><div class="wrap top"><a href="#home" class="brand"><img src="/logo.svg" width="35" alt="">GS_S</a>
+<nav><a href="#home">工作台</a><a href="#files">资料库</a><a href="#runs">运行记录</a></nav>
+<div class="spacer"></div><span id="status">正在连接</span><button id="refresh" title="刷新数据" aria-label="刷新数据"></button></div></header>
+<main class="wrap">
+<div id="alert" role="alert" hidden></div>
+<section id="home" hidden>
+<div class="hero"><canvas id="waves" aria-hidden="true"></canvas><div class="heroBody">
+<div class="overline" id="date"></div><h1>GS_S 研究工作台</h1>
+<div id="metrics"></div></div><a class="reader" id="reader" target="_blank" rel="noopener">打开原帖阅读器 ↗</a></div>
+<div class="heading"><h2>手动研究</h2><small>仅在点击时运行 · 北京时间</small></div>
+<div class="cards" id="tasks"></div>
+<div id="activity" aria-live="polite"></div>
+<div class="columns">
+<article><div class="heading"><h2>近期报告</h2><a href="#files/输出">查看全部 →</a></div><div id="reports"></div></article>
+<article><div class="heading"><h2>研究资料</h2><a href="#files">资料库 →</a></div><div id="links"></div></article>
+</div>
+<div id="setup"></div>
+</section>
+<section id="files" hidden><div class="heading"><h1>项目资料库</h1><a id="searchPosts" target="_blank" rel="noopener">搜索原帖与留言 ↗</a></div>
+<div class="tools"><input type="search" id="query" placeholder="搜索文件名、日期或路径…" aria-label="搜索文件"><select id="type" aria-label="筛选类型"><option value="">全部类型</option><option>PDF</option><option>MD</option><option>HTML</option><option>JSON</option><option>TSV</option><option>图片</option><option>代码</option></select></div>
+<div id="tags"></div><article><div class="heading"><h2 id="count"></h2><small>点击文件在新标签页中查看</small></div><div id="list"></div><div id="pager"></div></article></section>
+<section id="runs" hidden><div class="heading"><h1>运行记录</h1><a href="#files/管理/运行日志">查看研究日志 →</a></div>
+<p>最近 100 次手动运行 · 北京时间。已返回表示 Codex 已结束，请阅读结果确认资料与交付情况。</p><div id="history"></div></section>
+<footer>GS_S 研究档案 <span>仅限本机访问</span></footer>
+</main></body></html>
