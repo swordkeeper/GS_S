@@ -21,11 +21,11 @@
 <circle cx="178" cy="24" r="6" fill="white" stroke="#138571" stroke-width="3"/>
 <circle cx="109" cy="54" r="29" stroke="#134748" stroke-width="5"/><path d="M130 75L154 99" stroke="#134748" stroke-width="8" stroke-linecap="round"/>
 </svg>
-<h2 id="title">选择日期，查看当天异动</h2><p id="hint">首次使用或登录失效时会弹出登录窗口，换日期可直接查询。</p>
+<h2 id="title">选择日期，查看当天异动</h2><p id="hint">选择交易日后直接查询，程序会自动登录并获取当天数据。</p>
 </section>
 <p role="alert" id="sessionWarning" hidden>本次未能记住登录状态，下次查询可能需要重新登录。</p>
 <section id="results" hidden>
-<div class="summary"><h2 id="stats"></h2><button id="clear">清空结果</button></div>
+<div class="summary"><h2 id="stats"></h2><small id="loginStatus"></small><button id="clear">清空结果</button></div>
 <div class="layout"><aside><h3>题材分布</h3><div id="themes"></div></aside>
 <article><div class="filters"><input id="search" type="search" placeholder="搜索名称、代码或解析" aria-label="搜索名称、代码或解析">
 <label><input type="checkbox" id="st"> 隐藏 ST 和退市股</label><span id="count"></span></div>
