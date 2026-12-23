@@ -2,6 +2,7 @@
 import ctypes
 import json
 import os
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -13,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / "private" / "workbench"
-KEYS = ("update", "compare", "midday", "closing", "premarket", "opening")
+KEYS = ("premarket", "opening", "update", "compare", "midday", "closing")
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 BEIJING = timezone(timedelta(hours=8))
 
@@ -29,7 +30,33 @@ def definitions():
     tasks = {t["key"]: t for t in items}
     if len(items) != len(KEYS) or set(tasks) != set(KEYS) or not all(t[k].strip() for t in items for k in ("name","prompt","time","description")):
         raise ValueError("请核对管理/手动任务.json")
+    for item in items:
+        if "opens" in item and not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", item["opens"]):
+            raise ValueError("按钮开放时间应为 HH:MM")
     return tasks
+
+
+def button_lock(task, stamp):
+    earliest = task.get("opens")
+    if earliest and stamp[11:16] < earliest:
+        return earliest+" 开放"
+    return ""
+
+
+def daily_states(stamp, rows):
+    # Button availability is independent of the research evidence cutoff.
+    tasks = definitions()
+    states = {key: {"block":button_lock(tasks[key], stamp)} for key in KEYS}
+    completed = {"已完成","已入库","无新增","已有记录"}
+    partial = {"部分完成","待核交付","待补资料"}
+    for row in rows:
+        state = states.get(row["task"])
+        status = row["status"]
+        if state is None or status not in completed | partial:
+            continue
+        if "result" not in state:
+            state["result"] = dict(hm=row["ended"][11:16], status=status, partial=status in partial)
+    return states
 
 
 def cli():
@@ -95,6 +122,13 @@ class Runs:
             return [dict(r) for r in db.execute(
                 "SELECT id,task,started,ended,status,message FROM runs ORDER BY rowid DESC LIMIT ?", (limit,))]
 
+    def today(self, day):
+        # No history limit: retrying a step must not erase an earlier result.
+        with self.db() as db:
+            return [dict(r) for r in db.execute(
+                "SELECT task,status,ended FROM runs WHERE substr(started,1,10)=? AND ended IS NOT NULL "
+                "ORDER BY rowid DESC", (day,))]
+
     def start(self, key, request_id, spawn=subprocess.Popen):
         if key not in KEYS or uuid.UUID(request_id).hex != request_id:
             raise ValueError("无效的任务请求")
@@ -105,11 +139,15 @@ class Runs:
                 return
             if db.execute("SELECT 1 FROM runs WHERE ended IS NULL").fetchone():
                 raise Busy("已有任务正在运行，请等待结束。")
+            stamp = now()
+            locked = button_lock(definitions()[key], stamp)
+            if locked:
+                raise Busy("该按钮于北京时间 "+locked+"。")
             proc = spawn([sys.executable, "-B", str(Path(__file__).resolve()), request_id],
                          cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL, creationflags=HIDDEN)
             db.execute("INSERT INTO runs VALUES(?,?,?,NULL,?,NULL,'启动中','正在检查本机环境')",
-                       (request_id, key, now(), proc.pid))
+                       (request_id, key, stamp, proc.pid))
 
     def progress(self, rid, status, message, child=None):
         with self.db() as db:

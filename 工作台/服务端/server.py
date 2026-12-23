@@ -7,7 +7,8 @@ import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.request import urlopen
 
-from jobs import Runs, Busy, KEYS, cli, definitions, now
+import jobs
+from jobs import Runs, Busy, KEYS, cli, definitions, daily_states
 from library import WEB, ReadingServer, Index, settings
 
 STATIC = {"/": ("index.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript"),
@@ -51,11 +52,16 @@ class Control(BaseHTTPRequestHandler):
                 data = s.indexer.overview()
                 try:
                     items = definitions()
-                    data["tasks"] = [dict(key=k, **{f:items[k][f] for f in ("name","time","description")}) for k in KEYS]
+                    data["tasks"] = [dict(key=k, **{f:items[k].get(f) for f in ("name","time","opens","description")}) for k in KEYS]
                 except Exception:
                     data["errors"].append("手动任务定义无效")
-                data.update(token=s.token, library=s.library.url, cli=bool(cli()), time=now())
+                data.update(token=s.token, library=s.library.url, cli=bool(cli()), time=jobs.now())
                 return self.reply(data)
+            if self.path == "/api/day":
+                runs = s.runs.history()
+                stamp = jobs.now()
+                states = daily_states(stamp, s.runs.today(stamp[:10]))
+                return self.reply(dict(time=stamp, states=states, runs=runs))
             if self.path == "/api/runs":
                 return self.reply(s.runs.history())
         except Exception:

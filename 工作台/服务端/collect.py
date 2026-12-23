@@ -69,4 +69,4 @@ def update(row, progress):
         return "采集中断", "请核对微信登录和首个标签中的目标公众号列表，保持窗口在前台后重试。"+report
     if before == after:
         return "无新增", report+" 本次未写入新内容，不能据此断定微信没有新回复。"
-    return "已入库", report+" 请手动点击第 2 步比对。"
+    return "已入库", report+" 请手动点击「预测比对与进化」。"

@@ -36,7 +36,7 @@ def boundary(key, stamp):
     if key == "closing" and hm < "15:00":
         return "尚未收盘", "请在当日 15:00 收盘后再运行。"
     if key in ("opening","premarket") and local("database").is_file() and posted(day):
-        return "已有披露", "当日文章已经入库，为保护事前判断，不再补写。请使用第 2 步。"
+        return "已有披露", "当日文章已经入库，为保护事前判断，不再补写。请使用「预测比对与进化」。"
     return None
 
 

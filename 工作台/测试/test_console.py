@@ -29,6 +29,9 @@ class SimulatedRuns(jobs.Runs):
 
 class Suite(unittest.TestCase):
     def setUp(self):
+        clock = patch.object(jobs, "now", return_value="2026-12-23T16:00:00+08:00")
+        self.clock = clock.start()
+        self.addCleanup(clock.stop)
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.runs = SimulatedRuns(Path(self.temp.name))
@@ -70,6 +73,39 @@ class Suite(unittest.TestCase):
         self.assertEqual(self.request("/api/runs", {"task":"other", "id":uuid4().hex})[0], 400)
         self.assertEqual(self.runs.history(), [])
 
+    def test_daily_button_times(self):
+        data = json.loads(self.request("/api/overview")[1])
+        self.assertEqual([t["key"] for t in data["tasks"]],
+                         ["premarket","opening","update","compare","midday","closing"])
+        def state(hm):
+            self.clock.return_value = f"2026-12-23T{hm}:00+08:00"
+            return json.loads(self.request("/api/day")[1])["states"]
+        for key, early, start in [("premarket","05:59","06:00"), ("opening","09:29","09:30"),
+                                  ("midday","11:29","11:30"), ("closing","14:59","15:00")]:
+            self.assertTrue(state(early)[key]["block"])
+            self.assertEqual(self.request("/api/runs",dict(task=key,id=uuid4().hex))[0],409)
+            self.assertFalse(state(start)[key]["block"])
+        self.assertFalse(state("00:00")["update"]["block"])
+        self.assertFalse(state("00:00")["compare"]["block"])
+        self.assertFalse(any(t["block"] for t in state("23:59").values()))
+        self.assertEqual(self.runs.history(), [])
+
+    def test_today_only_and_retries(self):
+        for key,status in [("update","已入库"),("compare","已有记录"),("closing","待补资料"),
+                           ("midday","不在时段"),("update","失败"),("premarket","已过时点")]:
+            rid = uuid4().hex
+            self.runs.start(key,rid)
+            self.runs.finish(rid,status,"测试")
+        def today():
+            return json.loads(self.request("/api/day")[1])["states"]
+        states = today()
+        self.assertEqual({k for k,v in states.items() if v.get("result")},{"update","compare","closing"})
+        self.assertTrue(states["closing"]["result"]["partial"])
+        self.assertEqual(states["update"]["result"]["status"],"已入库")
+        self.clock.return_value="2026-12-24T00:00:00+08:00"
+        self.assertFalse(any(s.get("result") for s in today().values()))
+        self.assertEqual(len(self.runs.history()),6)
+
     def test_research_dispatch(self):
         prompts = []
         def fake(args, **kw):
@@ -77,7 +113,9 @@ class Suite(unittest.TestCase):
                 prompts.append(text.decode())
                 Path(args[args.index("-o")+1]).write_text("测试报告", encoding="utf8")
             return SimpleNamespace(pid=os.getpid(), returncode=0, communicate=communicate)
-        for key in jobs.KEYS[1:]:
+        for key in jobs.KEYS:
+            if key == "update":
+                continue
             rid = uuid4().hex
             data = {"task":key, "id":rid}
             self.assertEqual(self.request("/api/runs", data)[0], 202)

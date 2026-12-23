@@ -94,9 +94,9 @@ footer{margin:32px 0 15px;padding-top:14px;border-top:1px solid var(--line)}
 
 /* Clockwise desktop layout. DOM and keyboard order always stay chronological. */
 .cycleHead small{background:#e7efef;color:#486366;padding:4px 10px;border-radius:7px}
-#tasks{display:grid;grid-template-areas:"update compare midday" "opening premarket closing";gap:32px 38px}
-.update{grid-area:update}.compare{grid-area:compare}.midday{grid-area:midday}
-.closing{grid-area:closing}.premarket{grid-area:premarket}.opening{grid-area:opening}
+#tasks{display:grid;grid-template-areas:"premarket opening update" "closing midday compare";gap:32px 38px}
+.premarket{grid-area:premarket}.opening{grid-area:opening}.update{grid-area:update}
+.compare{grid-area:compare}.midday{grid-area:midday}.closing{grid-area:closing}
 .cycle .task{position:relative;padding:16px 19px 14px;min-width:0;gap:9px}
 .stage,.label,.number,.return,.lastRun{display:flex;align-items:center}
 .stage,.label{gap:10px;color:var(--tone)}
@@ -107,14 +107,37 @@ footer{margin:32px 0 15px;padding-top:14px;border-top:1px solid var(--line)}
 .task .bottom{margin-top:auto;border-top:1px solid #edf2f3;padding-top:10px;width:100%}
 .bottom small{font-size:12px}
 .task .play{padding:5px 13px}
-.task .done{color:#077357}
+.cycleHead{justify-content:flex-start;flex-wrap:wrap}
+.cycleHead small{margin-left:auto;font-variant-numeric:tabular-nums}
+.progress,#segments{display:flex;align-items:center;gap:4px}
+.progress{gap:10px;color:#32665e;font-size:13px;font-weight:600}
+#segments i{width:17px;height:5px;background:#d7e3e5;border-radius:3px}
+#segments .done{background:#0b9671}
+#segments .partial{background:#d89127}
+.task:disabled{opacity:1;cursor:not-allowed}
+.task.locked{background:#fafcfd;--tone:#677c83;--tint:#eaf0f2}
+.task.locked .label strong{color:#546870}
+.task.locked .play{background:#eaf0f2;color:#52676d}
+.task .play{white-space:nowrap;flex-shrink:0}
+.task .play svg{fill:none;stroke:currentColor}
+.task.done,.task.partial{border-color:#83ceba;background:#f4fcf8}
+.task.partial{border-color:#e8c082;background:#fffaf1}
+.task .mark{display:none}
+.task.done .mark,.task.partial .mark{display:inline-flex;align-items:center;gap:4px;margin-left:auto;padding:2px 8px;border-radius:6px;background:#d7f3e8;color:#07684c;font-weight:650;letter-spacing:0;white-space:nowrap}
+.task.partial .mark{background:#ffedcc;color:#8a4d08}
+.task .stage{width:100%;gap:7px;flex-wrap:wrap}
+.task .bottom{gap:6px}
+.task small{color:#506970}
+.task.running{border-color:var(--tone);box-shadow:0 0 0 2px var(--tint)}
+.task.running .play{background:var(--tone);color:white}
+.task.running:disabled{cursor:progress}
 .task.midday,.task.closing{--tint:#fdf0de;--tone:#995417}
 .task.premarket,.task.opening{--tint:#e9f0ff;--tone:#315ca7}
 .task:after{position:absolute;pointer-events:none;display:grid;place-items:center;font-size:25px;color:#56968c;font-weight:400;line-height:1}
-.update:after,.compare:after{content:"→";left:100%;width:40px;top:calc(50% - 13px)}
-.midday:after{content:"↓";height:34px;top:100%;left:calc(50% - 10px)}
-.closing:after,.premarket:after{content:"←";right:100%;width:40px;top:calc(50% - 13px)}
-.opening:after{content:"↑";height:34px;bottom:100%;left:calc(50% - 10px)}
+.premarket:after,.opening:after{content:"→";left:100%;width:40px;top:calc(50% - 13px)}
+.update:after{content:"↓";height:34px;top:100%;left:calc(50% - 10px)}
+.compare:after,.midday:after{content:"←";right:100%;width:40px;top:calc(50% - 13px)}
+.closing:after{content:"↑";height:34px;bottom:100%;left:calc(50% - 10px)}
 .return{justify-content:center;font-size:13px;gap:8px;color:#316867;margin:10px 0}
 .return span{font-size:22px;font-weight:600}
 .lastRun{background:#e7f2f0;flex-wrap:wrap;padding:10px 17px;gap:4px;border-radius:12px}
@@ -127,20 +150,24 @@ footer{margin:32px 0 15px;padding-top:14px;border-top:1px solid var(--line)}
  .cycleHead{margin-top:18px}
 }
 @media(max-width:910px){
- #tasks{grid-template-areas:"update compare" "closing midday" "premarket opening";gap:30px}
+ #tasks{grid-template-areas:"premarket opening" "compare update" "midday closing";gap:30px}
  .task:after{inset:auto;width:32px;height:32px;font-size:22px}
- .update:after,.premarket:after{content:"→";left:100%;top:calc(50% - 16px)}
- .compare:after,.closing:after{content:"↓";top:100%;left:calc(50% - 16px)}
- .midday:after{content:"←";right:100%;top:calc(50% - 16px)}
- .opening:after{content:"↵";top:100%;right:10px}
+ .premarket:after,.midday:after{content:"→";left:100%;top:calc(50% - 16px)}
+ .opening:after,.compare:after{content:"↓";top:100%;left:calc(50% - 16px)}
+ .update:after{content:"←";right:100%;top:calc(50% - 16px)}
+ .closing:after{content:"↵";top:100%;right:10px}
 }
 @media(max-width:630px){
- #tasks{grid-template-areas:"update" "compare" "midday" "closing" "premarket" "opening";gap:24px}
+ #tasks{grid-template-areas:"premarket" "opening" "update" "compare" "midday" "closing";gap:24px}
  .cycle .task{padding:15px 16px;gap:7px}
  .cycle .task:after{content:"↓";inset:auto auto auto 20px;top:100%;height:26px;width:22px}
- .cycle .opening:after{content:none}
+ .cycle .closing:after{content:none}
  .cycle .bottom{border:0;padding:0}
- .cycle .bottom .play{position:absolute;right:14px;top:14px}
+ .cycle .bottom .play{padding:4px 10px}
+ .cycle .stage{font-size:11px}
+ .progress{font-size:12px;gap:6px}
+ .cycleHead{gap:6px}
+ #segments{display:none}
  .cycle .label strong{font-size:17px}
  .cycleHead small{font-size:11px;padding:3px 6px}
  .cycleHead h2{font-size:17px}

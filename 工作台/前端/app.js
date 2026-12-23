@@ -18,7 +18,7 @@ const links=[
 ];
 const icon=(d,size=22)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let info, runs=[], page=0, busy=false, polling, current;
+let info, today, runs=[], page=0, busy=false, polling, current, revision=0;
 function fileUrl(path){return info.library+'/files/'+path.split('/').map(encodeURIComponent).join('/')}
 function link(path,body){return '<a class="row" target="_blank" rel="noopener" href="'+fileUrl(path)+'">'+body+'</a>'}
 function alertText(text=''){$('alert').hidden=!text;$('alert').textContent=text}
@@ -58,8 +58,8 @@ function summary(){
   const signature=JSON.stringify(d.tasks||[]);
   if($('tasks').dataset.content!==signature){
     $('tasks').dataset.content=signature;
-    $('tasks').innerHTML=(d.tasks||[]).map(({key,name,time,description},i)=>
-      '<button class="task '+key+'" data-task="'+key+'"><span class="stage"><span class="number">0'+(i+1)+'</span>'+esc(time)+'</span>'+
+    $('tasks').innerHTML=(d.tasks||[]).map(({key,name,time,opens,description},i)=>
+      '<button class="task '+key+'" data-task="'+key+'"><span class="stage"><span class="number">0'+(i+1)+'</span>'+(opens?esc(opens)+' 起 · ':'')+esc(time)+'<span class="mark"></span></span>'+
       '<span class="label">'+icon(paths[key],21)+'<strong>'+esc(name)+'</strong></span><span class="desc">'+esc(description)+'</span>'+
       '<span class="bottom"><small></small><span class="play">'+icon('M6 4v16l13-8z',15)+'<em>运行</em></span></span></button>'
     ).join('');
@@ -101,43 +101,75 @@ function result(text){
 }
 function renderRuns(){
   const top=runs[0],running=top&&!top.ended;
-  for(const b of $('tasks').children){
-    const key=b.dataset.task, run=runs.find(r=>r.task===key);
+  const cards=[...$('tasks').children];
+  const states=today?.states||{};
+  $('clock').textContent=today?'北京时间 '+today.time.slice(11,16):'时间待同步';
+  let count=0;
+  for(const b of cards){
+    const key=b.dataset.task, state=states[key], active=running&&top.task===key;
     const noCli=key!=='update'&&!info.cli;
-    b.disabled=!!running||busy||noCli;
-    b.classList.toggle('running',!!running&&top.task===key);
-    const state=noCli?'未找到 Codex':
-      run?run.started.slice(5,10)+' '+run.started.slice(11,16)+' · '+run.status:'尚未运行';
-    b.querySelector('small').textContent=state;
-    b.querySelector('small').className=run&&['已完成','已入库'].includes(run.status)?'done':'';
-    b.querySelector('em').textContent=b.classList.contains('running')?top.status:'运行';
+    const lock=!state?'等待同步':state.block|| (noCli?'未找到 Codex':'');
+    const done=state?.result, partial=done?.partial;
+    if(done)count++;
+    b.disabled=!!(running||busy||lock);
+    b.classList.toggle('running',!!active);
+    b.classList.toggle('locked',!!lock&&!active);
+    b.classList.toggle('done',!!done&&!partial);
+    b.classList.toggle('partial',!!partial);
+    b.querySelector('.mark').innerHTML=done?(partial?'◐ 已执行':'✓ 今日已做'):'';
+    const label=done?[done.hm,done.status].filter(Boolean).join(' · '):'';
+    b.title=active?top.message:lock||'仅手动运行本项';
+    b.querySelector('small').textContent=active?'正在执行':label||lock||'今日未运行';
+    const action=active?top.status:lock?'未开放':done?'再次运行':'运行';
+    const glyph=lock?'M6 10h12v10H6z M8 10V7a4 4 0 0 1 8 0v3':
+      done?'M4 4v6h6M4 10a8 8 0 1 1 1 7':'M6 4v16l13-8z';
+    b.querySelector('.play').innerHTML=icon(glyph,15)+'<em>'+esc(action)+'</em>';
   }
+  $('dailyCount').textContent=today?'今日已执行 '+count+' / '+cards.length:'';
+  $('segments').innerHTML=cards.map(b=>'<i class="'+(b.classList.contains('done')?'done':b.classList.contains('partial')?'partial':'')+'"></i>').join('');
   $('activity').innerHTML=top?'<div class="lastRun"><a href="#runs">'+(running?'正在运行':'最近运行')+' · '+esc(titleOf(top.task))+'　'+esc(top.status)+'　查看记录 →</a>'+
     (running||!previous[top.task]?'<p>'+esc(top.message.slice(0,180))+(top.message.length>180?'…':'')+'</p>':'')+'</div>':'';
   $('history').innerHTML=runs.map(r=>'<article><div class="heading"><h2>'+esc(titleOf(r.task))+'</h2><b>'+esc(r.status)+'</b></div><small>'+r.started.slice(0,19).replace('T',' ')+' — '+(r.ended?.slice(0,19).replace('T',' ')||'进行中')+'</small><div class="result">'+result(r.message)+'</div></article>').join('')||'<article class="empty">还没有运行记录。点击工作台的研究按钮后，进度与结果会显示在这里。</article>';
 }
 async function sync(full=false){
   clearTimeout(polling);
+  const request=++revision;
   try{
-    const latest=await api('runs');
-    const refresh=full||!info||!$('status').className||latest[0]?.id!==runs[0]?.id||latest[0]?.ended!==runs[0]?.ended;
+    const day=await api('day'),latest=day.runs;
+    if(request!==revision)return;
+    const refresh=full||!info||!today||day.time.slice(0,10)!==today.time.slice(0,10)||
+      latest[0]?.id!==runs[0]?.id||latest[0]?.ended!==runs[0]?.ended;
     if(refresh){
-      info=await api('overview');summary();route();
+      const data=await api('overview');
+      if(request!==revision)return;
+      info=data;info.time=day.time;summary();route();
     }
-    if(refresh||JSON.stringify(latest)!==JSON.stringify(runs)){runs=latest;renderRuns()}
+    const changed=refresh||day.time.slice(0,16)!==today.time.slice(0,16)||
+      JSON.stringify(day.states)!==JSON.stringify(today.states)||JSON.stringify(latest)!==JSON.stringify(runs);
+    today=day;runs=latest;
+    if(changed)renderRuns();
     $('status').textContent='本机在线';$('status').className='online';
   }catch(e){
+    if(request!==revision)return;
+    today=null;
+    if(info)renderRuns();
     $('status').textContent='连接中断';$('status').className='';
     alertText('连接失败，请双击“打开工作台.cmd”重新打开。');
-  }finally{clearTimeout(polling);polling=setTimeout(()=>sync(),runs[0]&&!runs[0].ended?2500:15000)}
+  }finally{
+    if(request===revision){
+      const nextMinute=today?(60-Number(today.time.slice(17,19)))*1000:15000;
+      polling=setTimeout(()=>sync(),Math.min(nextMinute,runs[0]&&!runs[0].ended?2500:15000));
+    }
+  }
 }
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync(true)});
 async function start(task){
-  if(busy||!info)return;
+  if(busy||!info||!today?.states[task]||today.states[task].block)return;
   busy=true;renderRuns();alertText();
   try{
     await api('runs',{method:'POST',headers:{'Content-Type':'application/json','X-GS-Token':info.token},body:JSON.stringify({task,id:crypto.randomUUID().replaceAll('-','')})});
     await sync(true);
-  }catch(e){alertText(e.message+' · 请先查看运行记录。')}
+  }catch(e){await sync(true);alertText(e.message)}
   finally{busy=false;renderRuns()}
 }
 $('refresh').innerHTML=icon('M20 10a8 8 0 1 0-1 7M20 4v6h-6',18);
