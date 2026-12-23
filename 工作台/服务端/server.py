@@ -50,7 +50,8 @@ class Control(BaseHTTPRequestHandler):
             if self.path == "/api/overview":
                 data = s.indexer.overview()
                 try:
-                    definitions()
+                    items = definitions()
+                    data["tasks"] = [dict(key=k, **{f:items[k][f] for f in ("name","time","description")}) for k in KEYS]
                 except Exception:
                     data["errors"].append("手动任务定义无效")
                 data.update(token=s.token, library=s.library.url, cli=bool(cli()), time=now())
@@ -66,14 +67,24 @@ class Control(BaseHTTPRequestHandler):
         if (not self.valid_host() or self.headers.get("Origin") != s.origin or
                 self.headers.get("X-GS-Token") != s.token or self.headers.get("Content-Type") != "application/json"):
             return self.reply({"error":"来源无效或服务已重启，请刷新页面。"}, 403)
-        if self.path != "/api/runs":
+        if self.path not in ("/api/runs", "/api/profile"):
             return self.reply({}, 404)
         try:
             length = int(self.headers.get("Content-Length", "0"))
+            if self.path == "/api/profile":
+                from collect import import_target
+                if not 0 < length <= 16384:
+                    raise ValueError()
+                data = json.loads(self.rfile.read(length))
+                try:
+                    import_target(data)
+                except ValueError as exc:
+                    return self.reply({"error":str(exc)},400)
+                return self.reply({"configured":True})
             if not 0 < length < 256:
                 raise ValueError()
             data = json.loads(self.rfile.read(length))
-            if set(data) != {"task", "id"} or data["task"] not in KEYS or not isinstance(data["id"], str):
+            if not isinstance(data,dict) or set(data) != {"task", "id"} or data["task"] not in KEYS or not isinstance(data["id"], str):
                 raise ValueError()
             s.runs.start(data["task"], data["id"])
             self.reply({"id": data["id"]}, 202)

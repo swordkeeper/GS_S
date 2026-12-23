@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / "private" / "workbench"
-KEYS = ("morning", "review", "noon", "close")
+KEYS = ("update", "compare", "midday", "closing", "premarket", "opening")
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 BEIJING = timezone(timedelta(hours=8))
 
@@ -27,7 +27,7 @@ def definitions():
     file = ROOT / config["manual_tasks"]
     items = json.loads(file.read_text("utf-8-sig"))["tasks"]
     tasks = {t["key"]: t for t in items}
-    if len(items) != 4 or set(tasks) != set(KEYS) or not all(t["prompt"].strip() and t["name"].strip() for t in items):
+    if len(items) != len(KEYS) or set(tasks) != set(KEYS) or not all(t[k].strip() for t in items for k in ("name","prompt","time","description")):
         raise ValueError("请核对管理/手动任务.json")
     return tasks
 
@@ -111,6 +111,11 @@ class Runs:
             db.execute("INSERT INTO runs VALUES(?,?,?,NULL,?,NULL,'启动中','正在检查本机环境')",
                        (request_id, key, now(), proc.pid))
 
+    def progress(self, rid, status, message, child=None):
+        with self.db() as db:
+            db.execute("UPDATE runs SET status=?,message=?,child=COALESCE(?,child) WHERE id=? AND ended IS NULL",
+                       (status,message,child,rid))
+
     def finish(self, rid, status, message):
         with self.db() as db:
             db.execute("UPDATE runs SET ended=?,status=?,message=? WHERE id=? AND ended IS NULL",
@@ -126,6 +131,18 @@ class Runs:
             return
         output = self.path.parent / (rid + ".txt")
         try:
+            key = row["task"]
+            if key == "update":
+                from collect import update
+                return self.finish(rid, *update(row, lambda *args: self.progress(rid,*args)))
+            import cycle
+            stamp = row["started"]
+            day = stamp[:10]
+            blocked = cycle.boundary(key, stamp)
+            if blocked:
+                return self.finish(rid, *blocked)
+            before = cycle.evidence(key,day)
+            old_pdfs = set(cycle.pdf_dir().rglob("*.pdf"))
             exe = cli()
             if not exe:
                 return self.finish(rid, "失败", "找不到 Codex CLI，请重新安装或检查 PATH。")
@@ -133,15 +150,7 @@ class Runs:
             if login.returncode:
                 return self.finish(rid, "失败", "请先在本机登录 Codex 后重试。")
             task = definitions()[row["task"]]
-            prompt = (
-                f"用户在北京时间 {row['started']} 手动点击了「{task['name']}」。只执行本次工作，"
-                "不创建日程，不运行其他任务，不等待未来时点。先读 AGENTS.md，按规程检查 Git 与资料边界。"
-                "下文钟点是研究参考时点，按点击当日与实际时间核实，不能倒填，不能重复提交。"
-                "同日同任务已有正式结论只查缺失交付与新增证据。未到适用窗口或已错过封存窗口时解释原因。"
-                "缺少采集配置时保留缺口并完成其余可做工作。不要泄露私有信息，不推送。"
-                "最终用中文说明执行结果、缺口和项目相对路径链接。若整项跳过，首行写【跳过】。"
-                f"可用的 Python 位于 {sys.executable}。\n" + task["prompt"]
-            )
+            prompt = cycle.instruction(key, stamp, task)
             args = [exe, "exec", "--ephemeral", "--no-subagents",
                     "--approve-for-me", "--web-search", "live", "-c", "sandbox_workspace_write.network_access=true",
                     "--color", "never", "-o", str(output), "-"]
@@ -165,7 +174,7 @@ class Runs:
             if proc.returncode or not answer:
                 self.finish(rid, "失败", f"Codex 未返回完整结果（退出码 {proc.returncode}）。请检查网络、登录、用量及工作区权限，重试前核对档案。")
             else:
-                self.finish(rid, "跳过" if answer.startswith("【跳过】") else "已返回", answer)
+                self.finish(rid, *cycle.outcome(key,day,answer,before,old_pdfs))
         except Exception as exc:
             self.finish(rid, "失败", f"执行异常（{type(exc).__name__}）。请检查任务定义、Codex 和本机权限。")
         finally:

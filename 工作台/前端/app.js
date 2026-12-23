@@ -1,10 +1,14 @@
 const $ = id => document.getElementById(id);
-const tasks = {
-  morning:['隔夜信息与盘前报告','查隔夜消息，封存盘前判断','08:30','M3 17h18M6 14a6 6 0 0 1 12 0M12 2v3M3 6l2 2m16-2-2 2M6 21h12'],
-  review:['新帖核验与模型反馈','采集新帖，核对实际操作','11:00','M13 21H5V3h10l4 4v5M9 8h5m-5 4h3m1 5 3 3 6-7'],
-  noon:['早盘总结与午后推演','复盘早盘，推演午后操作','12:00','M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M19 19l-1.5-1.5M19 5l-1.5 1.5M5 19l1.5-1.5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0'],
-  close:['收盘核验与次日初判','补查披露，封存次日初判','15:40','M3 3v18h18M7 16v-4m5 4V9m5 7V6M7 8l5-4 5-1']
+const previous={review:'旧版 · 新帖核验与模型反馈',morning:'旧版 · 隔夜信息与盘前报告',noon:'旧版 · 早盘总结与午后推演',close:'旧版 · 收盘核验与次日初判'};
+const paths={
+  update:'M5 20h14M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5',
+  compare:'M4 4v16h16M8 14l4-4 4 2 5-8M8 18l5-3 4 1 4-4',
+  midday:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M19 19l-1.5-1.5M19 5l-1.5 1.5M5 19l1.5-1.5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
+  closing:'M3 3v18h18M7 16v-4m5 4V9m5 7V6M7 8l5-4 5-1',
+  premarket:'M3 17h18M6 14a6 6 0 0 1 12 0M12 2v3M3 6l2 2m16-2-2 2M6 21h12',
+  opening:'M4 4v16h17M7 15l4-5 4 2 6-8m-5 0h5v5'
 };
+function titleOf(key){return info.tasks?.find(t=>t.key===key)?.name||previous[key]||key}
 const links=[
   ['当前理解','知识节点/总大脑.md','M4 3h6l2 2 2-2h6v16h-6l-2 2-2-2H4zM12 5v16'],
   ['每日档案','知识节点/每日档案.html','M3 5h18v16H3zM3 10h18M8 3v4m8-4v4M8 15h3'],
@@ -51,6 +55,17 @@ function summary(){
     return link(p,'<span class="pdf">PDF</span><strong>'+esc(name)+'</strong><small>'+day+'</small>'+icon('M7 17L17 7M7 7h10v10',16));
   }).join('')||'<p>尚无报告</p>';
   $('setup').innerHTML='<span>原帖入库至 '+esc(d.last??'未知')+'</span><span>'+(d.cli?'Codex CLI 已找到':'未找到 Codex CLI')+'</span><span class="'+(d.configured?'':'warn')+'">'+(d.configured?'采集配置已就绪':'新帖采集缺少配置 · <a target="_blank" rel="noopener" href="'+fileUrl('管理/换机操作.md')+'">查看导入方法 ↗</a>')+'</span>';
+  $('profileBox').hidden=d.configured;
+  const signature=JSON.stringify(d.tasks||[]);
+  if($('tasks').dataset.content!==signature){
+    $('tasks').dataset.content=signature;
+    $('tasks').innerHTML=(d.tasks||[]).map(({key,name,time,description},i)=>
+      '<button class="task '+key+'" data-task="'+key+'"><span class="stage"><span class="number">0'+(i+1)+'</span>'+esc(time)+'</span>'+
+      '<span class="label">'+icon(paths[key],21)+'<strong>'+esc(name)+'</strong></span><span class="desc">'+esc(description)+'</span>'+
+      '<span class="bottom"><small></small><span class="play">'+icon('M6 4v16l13-8z',15)+'<em>运行</em></span></span></button>'
+    ).join('');
+    for(const btn of $('tasks').children)btn.onclick=()=>start(btn.dataset.task);
+  }
   alertText(d.errors.join(' · '));
 }
 function fileType(p){
@@ -88,21 +103,29 @@ function result(text){
 function renderRuns(){
   const top=runs[0],running=top&&!top.ended;
   for(const b of $('tasks').children){
-    b.disabled=!!running||busy||!info.cli;
-    b.classList.toggle('running',!!running&&top.task===b.dataset.task);
-    b.querySelector('em').textContent=b.classList.contains('running')?top.status:'运行';
+    const key=b.dataset.task, run=runs.find(r=>r.task===key);
+    const noCli=key!=='update'&&!info.cli;
+    b.disabled=!!running||busy||noCli;
+    b.classList.toggle('running',!!running&&top.task===key);
+    const state=noCli?'未找到 Codex':key==='update'&&!info.configured?'待导入配置':
+      run?run.started.slice(5,10)+' '+run.started.slice(11,16)+' · '+run.status:'尚未运行';
+    b.querySelector('small').textContent=state;
+    b.querySelector('small').className=run&&['已完成','已入库'].includes(run.status)?'done':'';
+    b.querySelector('em').textContent=b.classList.contains('running')?top.status:key==='update'&&!info.configured?'先配置':'运行';
   }
-  $('activity').innerHTML=top?'<a href="#runs">'+(running?'正在运行':'最近运行')+' · '+tasks[top.task][0]+'　'+esc(top.status)+'　查看记录 →</a>':'';
-  $('history').innerHTML=runs.map(r=>'<article><div class="heading"><h2>'+tasks[r.task][0]+'</h2><b>'+esc(r.status)+'</b></div><small>'+r.started.slice(0,19).replace('T',' ')+' — '+(r.ended?.slice(0,19).replace('T',' ')||'进行中')+'</small><div class="result">'+result(r.message)+'</div></article>').join('')||'<article class="empty">还没有运行记录。点击工作台的研究按钮后，进度与结果会显示在这里。</article>';
+  $('activity').innerHTML=top?'<div class="lastRun"><a href="#runs">'+(running?'正在运行':'最近运行')+' · '+esc(titleOf(top.task))+'　'+esc(top.status)+'　查看记录 →</a>'+
+    (running||!previous[top.task]?'<p>'+esc(top.message.slice(0,180))+(top.message.length>180?'…':'')+'</p>':'')+'</div>':'';
+  $('history').innerHTML=runs.map(r=>'<article><div class="heading"><h2>'+esc(titleOf(r.task))+'</h2><b>'+esc(r.status)+'</b></div><small>'+r.started.slice(0,19).replace('T',' ')+' — '+(r.ended?.slice(0,19).replace('T',' ')||'进行中')+'</small><div class="result">'+result(r.message)+'</div></article>').join('')||'<article class="empty">还没有运行记录。点击工作台的研究按钮后，进度与结果会显示在这里。</article>';
 }
 async function sync(full=false){
   clearTimeout(polling);
   try{
     const latest=await api('runs');
-    if(full||!info||!$('status').className||latest[0]?.ended!==runs[0]?.ended){
+    const refresh=full||!info||!$('status').className||latest[0]?.id!==runs[0]?.id||latest[0]?.ended!==runs[0]?.ended;
+    if(refresh){
       info=await api('overview');summary();route();
     }
-    if(full||!$('status').className||JSON.stringify(latest)!==JSON.stringify(runs)){runs=latest;renderRuns()}
+    if(refresh||JSON.stringify(latest)!==JSON.stringify(runs)){runs=latest;renderRuns()}
     $('status').textContent='本机在线';$('status').className='online';
   }catch(e){
     $('status').textContent='连接中断';$('status').className='';
@@ -111,6 +134,12 @@ async function sync(full=false){
 }
 async function start(task){
   if(busy||!info)return;
+  if(task==='update'&&!info.configured){
+    $('profileBox').scrollIntoView({block:'center',behavior:'smooth'});
+    $('profileNote').textContent='请先导入本机配置，再将微信阅读器首个标签切到公众号列表，手动点 01。';
+    $('profile').click();
+    return;
+  }
   busy=true;renderRuns();alertText();
   try{
     await api('runs',{method:'POST',headers:{'Content-Type':'application/json','X-GS-Token':info.token},body:JSON.stringify({task,id:crypto.randomUUID().replaceAll('-','')})});
@@ -120,8 +149,20 @@ async function start(task){
 }
 $('refresh').innerHTML=icon('M20 10a8 8 0 1 0-1 7M20 4v6h-6',18);
 $('refresh').onclick=()=>sync(true);
-$('tasks').innerHTML=Object.entries(tasks).map(([key,[title,desc,time,path]])=>'<button class="task '+key+'" data-task="'+key+'"><span class="ico">'+icon(path)+'</span><strong>'+title+'</strong><span class="desc">'+desc+'</span><span class="bottom"><small>参考 '+time+'</small><span class="play">'+icon('M6 4v16l13-8z',15)+'<em>运行</em></span></span></button>').join('');
-for(const btn of $('tasks').children)btn.onclick=()=>start(btn.dataset.task);
+$('importProfile').onclick=()=>$('profile').click();
+$('profile').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  e.target.value='';
+  $('importProfile').disabled=true;
+  try{
+    if(file.size>16384)throw Error('文件过大，请选择原设备的 target.json。');
+    const raw=(await file.text()).replace(/^\uFEFF/,'');
+    await api('profile',{method:'POST',headers:{'Content-Type':'application/json','X-GS-Token':info.token},body:raw});
+    await sync(true);
+    alertText('已导入本机配置。请保持微信阅读器第一个标签为目标公众号列表，再点击 01 更新文章。');
+  }catch(err){$('profileNote').textContent=err.message}
+  finally{$('importProfile').disabled=false}
+};
 window.onhashchange=()=>{page=0;route();scrollTo(0,0)};
 $('query').oninput=$('type').onchange=()=>{page=0;library()};
 waves();sync(true);

@@ -68,9 +68,9 @@ class Index:
             count = last = comments = images = None
             errors.append("原帖库暂不可读")
         try:
-            settings.target()
-            configured = True
-        except (OSError, ValueError, AttributeError):
+            from collect import matches
+            configured = matches(settings.target(),settings.local("database"))
+        except (OSError, ValueError, AttributeError,reader.sqlite3.Error):
             configured = False
         try:
             text = (settings.local("knowledge") / "总大脑.md").read_text("utf8")
