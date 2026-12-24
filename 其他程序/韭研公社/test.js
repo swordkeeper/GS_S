@@ -2,7 +2,31 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { fetchDay, launchBrowser } = require('./lib/jygs');
-const { query } = require('./query');
+const { query, manualLogin } = require('./query');
+
+test('未配置账号时打开登录窗口，完成登录后返回异动页', async t => {
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const ctx = await browser.newContext();
+  let visits = 0;
+  await ctx.route('**/*', route => route.fulfill({contentType:'text/html; charset=utf-8',
+    body: ++visits === 1 ? `<button onclick="this.remove();document.querySelector('input').hidden=false">登录注册</button>
+      <input hidden placeholder="请输入手机号">` :
+      '<script>window.$nuxt={$store:{state:{}}};window.nR4xKp7mQa=()=>{}</script>'}));
+  const launch = async ({headless}) => {
+    assert.equal(headless, false);
+    return {newContext: async () => ctx, close: () => browser.close()};
+  };
+  const simulate = async () => {
+    const page = await ctx.waitForEvent('page');
+    await page.locator('input:visible').waitFor();
+    await page.evaluate(() => setTimeout(() => document.body.textContent = '登录成功', 300));
+  };
+  const [, result] = await Promise.all([simulate(), query('2026-01-05',
+    {load:()=>[],save:()=>true}, launch, async (_, date) => ({date}), manualLogin)]);
+  assert.equal(result.date, '2026-01-05');
+  assert.equal(visits, 2);
+});
 
 test('Windows 加密会话可跨日期复用，过期后才重新登录', async t => {
   const fs = require('node:fs');

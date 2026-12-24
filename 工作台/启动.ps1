@@ -16,6 +16,12 @@ if ($runtime) {
     $env:PATH = (Join-Path $runtime.InstallLocation 'dependencies\native\git\cmd') + ";" + $env:PATH
 }
 if (!$python -or !(Test-Path -LiteralPath $python)) {
+    $dependencies = Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies'
+    $python = Join-Path $dependencies 'python\python.exe'
+    $gitBin = Join-Path $dependencies 'native\git\cmd'
+    if (Test-Path -LiteralPath $gitBin) { $env:PATH = $gitBin + ";" + $env:PATH }
+}
+if (!$python -or !(Test-Path -LiteralPath $python)) {
     $python = (Get-Command python.exe -ErrorAction SilentlyContinue | Where-Object Source -NotMatch '\\Microsoft\\WindowsApps\\').Source
 }
 if (!$python) { throw '需要 Codex 内置运行环境或 Python 3.11+ 和 Pillow。' }

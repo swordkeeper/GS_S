@@ -9,7 +9,7 @@ function node(tag, text, cls = '') {
   return el;
 }
 
-function reset(title = '选择日期，查看当天异动', hint = '选择交易日后直接查询，程序会自动登录并获取当天数据。') {
+function reset(title = '选择日期，查看当天异动', hint = '首次查询如弹出韭研公社窗口，请在两分钟内登录。以后会优先复用登录状态。') {
   $('sessionWarning').hidden = true;
   day = null;
   theme = '';
@@ -72,7 +72,7 @@ async function run() {
   const date = $('date').value;
   const request = pending = new AbortController();
   $('go').disabled = $('date').disabled = true;
-  reset('正在查询 ' + date, '正在后台连接韭研公社，获取当天异动。');
+  reset('正在查询 ' + date, '正在连接韭研公社。如弹出官网窗口，请在两分钟内登录，完成后窗口会自动关闭。');
   try {
     const res = await fetch('/api/jygs', {
       method: 'POST', headers: {'Content-Type':'application/json', 'X-GS-Token':token},
@@ -84,7 +84,7 @@ async function run() {
     if (!result.stocks.length) return reset(date + ' 暂无异动', '可能是休市日，或当天数据尚未发布。');
     $('sessionWarning').hidden = !result.sessionWarning;
     day = result;
-    $('loginStatus').textContent = result.reusedLogin ? '已复用登录' : '已自动登录';
+    $('loginStatus').textContent = result.reusedLogin ? '已复用登录' : '已登录';
     $('stats').textContent = date + ' · ' + new Set(day.stocks.map(s => s.group)).size + ' 个题材 · ' + day.stocks.length + ' 条异动';
     filter();
     $('blank').hidden = true;

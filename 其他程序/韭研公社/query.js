@@ -4,7 +4,12 @@ const { launchBrowser, createClient, fetchDay } = require('./lib/jygs');
 const origin = 'https://www.jiuyangongshe.com';
 const session = require('./lib/session');
 
-async function query(date, store = session, launch = launchBrowser, read = fetchDay, login = signIn) {
+function defaultLogin() {
+  return require('node:fs').existsSync(require('node:path').resolve(__dirname, '../../private/jygs/account.cjs'))
+    ? signIn : manualLogin;
+}
+
+async function query(date, store = session, launch = launchBrowser, read = fetchDay, login = defaultLogin()) {
   const today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
   const day = new Date(date + 'T00:00:00Z');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(+day) ||
@@ -22,7 +27,8 @@ async function query(date, store = session, launch = launchBrowser, read = fetch
   return attempt(false);
 
   async function attempt(reuse) {
-    const browser = await launch({ headless: true }).catch(() => {
+    const manual = !reuse && login === manualLogin;
+    const browser = await launch({ headless: !manual }).catch(() => {
       throw Error('无法启动浏览器，请检查 Chrome 或 Edge。');
     });
     const deadline = setTimeout(() => browser.close().catch(() => {}), reuse ? 60000 : 180000);
@@ -37,6 +43,7 @@ async function query(date, store = session, launch = launchBrowser, read = fetch
         throw Object.assign(Error('需要登录'), {code:'JYGS_NO_LOGIN'});
       }
       if (!reuse) await login(page);
+      if (new URL(page.url()).origin !== origin) throw Error('网站地址异常，已停止登录。');
       await page.waitForFunction(() => window.$nuxt?.$store?.state &&
         typeof globalThis.nR4xKp7mQa === 'function', null, {timeout:15000});
       result = await read(createClient(ctx, page), date);
@@ -53,6 +60,23 @@ async function query(date, store = session, launch = launchBrowser, read = fetch
       await browser.close();
     }
   }
+}
+
+async function manualLogin(page) {
+  const entry = page.getByText('登录注册', {exact:true}).first();
+  const phone = page.locator('input[placeholder="请输入手机号"]:visible').first();
+  await entry.or(phone).first().waitFor({timeout:15000});
+  if (!await phone.isVisible()) await entry.click({timeout:5000});
+  await phone.waitFor({timeout:10000});
+  await page.waitForFunction(() => {
+    const visible = el => el.getClientRects().length > 0;
+    return !Array.from(document.querySelectorAll('input[placeholder="请输入手机号"],input[type=password]')).some(visible)
+      && !document.body.innerText.includes('登录注册');
+  }, null, {timeout:120000}).catch(err => {
+    if (err.name === 'TimeoutError') throw Error('登录超时，请重新查询并在两分钟内完成登录。');
+    throw err;
+  });
+  await page.goto(origin + '/action', {waitUntil:'domcontentloaded', timeout:15000});
 }
 
 async function signIn(page) {
@@ -79,7 +103,7 @@ async function signIn(page) {
   await page.waitForTimeout(1200);
 }
 
-module.exports = { query, signIn };
+module.exports = { query, signIn, manualLogin };
 
 if (require.main === module) {
   query(process.argv[2]).then(day => console.log(JSON.stringify(day))).catch(err => {
